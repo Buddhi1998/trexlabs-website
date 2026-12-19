@@ -76,7 +76,7 @@ export function VideoReviews({ tone }: { tone: Tone }) {
             <span className="eyebrow" data-r="">Video reviews</span>
             <Split as="h2" className="h3">Hear it from our clients, on camera.</Split>
           </div>
-          <span className="small" data-r="">Real clients · unscripted · on YouTube</span>
+          <span className="small" data-r="">Our clients, on camera · on YouTube</span>
         </div>
         <div className="vr-rail" data-r="">
           {videos.length

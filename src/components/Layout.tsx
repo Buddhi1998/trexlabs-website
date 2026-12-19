@@ -106,7 +106,7 @@ function Footer() {
             <img className="logo-d" src={asset("logo-on-dark.webp")} alt="Trex Labs" width={127} height={34} style={{ height: 34, width: "auto", alignSelf: "flex-start" }} />
             <img className="logo-l" src={asset("logo-on-light.webp")} alt="" width={127} height={34} style={{ height: 34, width: "auto", alignSelf: "flex-start" }} />
             <p className="small" style={{ maxWidth: 340 }}>
-              The digital partner for travel since {CONTACT.since}. More inquiries and more bookings through AI, websites, apps, systems and marketing.
+              Building technology since {CONTACT.since}, with a focus on travel and tourism. More inquiries and more bookings through AI, websites, apps, systems and marketing.
             </p>
             <div className="row" style={{ gap: "10px", flexWrap: "wrap" }}>
               {["Sri Lanka", "UK", "Australia", "New Zealand"].map((c) => (
@@ -146,13 +146,60 @@ function Footer() {
             </div>
           </div>
         </div>
-        <div className="bigword" aria-hidden="true">Trex Labs</div>
+        <BigWord />
         <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "12px", marginTop: "28px" }}>
           <span className="small">© 2026 Trex Labs (Pvt) Ltd · Reg. {CONTACT.regNo}</span>
           <span className="small">8+ years in tech · Built in Sri Lanka, for travel everywhere.</span>
         </div>
       </div>
     </footer>
+  );
+}
+
+/**
+ * The large "Trex Labs" word in the footer. Its letters rise into place one after another as the footer
+ * scrolls into view (driven by scroll position), then a slow light sweep runs across them.
+ */
+function BigWord() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.style.setProperty("--bp", "1");
+      el.classList.add("done");
+      return;
+    }
+    let raf = 0;
+    const upd = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = innerHeight;
+      // 0 when the word's top reaches the bottom of the screen, 1 once the whole word is in view
+      const p = Math.min(1, Math.max(0, (vh - r.top) / (r.height + 40)));
+      el.style.setProperty("--bp", p.toFixed(3));
+      el.classList.toggle("done", p > 0.92);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(upd);
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    upd();
+    return () => {
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return (
+    <div className="bigword" ref={ref} aria-hidden="true">
+      {"Trex Labs".split("").map((ch, i) => (
+        <span key={i} className={ch === " " ? "bw-sp" : undefined} style={{ ["--i" as string]: i }}>
+          {ch === " " ? "\u00A0" : ch}
+        </span>
+      ))}
+    </div>
   );
 }
 

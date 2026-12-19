@@ -24,8 +24,8 @@ export function Testimonials({ tone = "light" }: { tone?: "light" | "mist" }) {
         <div className="split2" style={{ alignItems: "start" }}>
           <div className="col" style={{ gap: "28px" }}>
             <div className="col" style={{ gap: "22px", maxWidth: "520px" }}>
-              <span className="eyebrow" data-r="">Real client reviews</span>
-              <Split as="h2" className="h2">Real founders, real results, in their own words.</Split>
+              <span className="eyebrow" data-r="">What our clients say</span>
+              <Split as="h2" className="h2">In our clients’ own words.</Split>
             </div>
             <div className="row" style={{ gap: "10px" }} data-r="">
               <button className="btn g sm" aria-label="Previous quote" onClick={() => go(i - 1)} style={{ width: 48, padding: 0, height: 48, transform: "scaleX(-1)" }}>

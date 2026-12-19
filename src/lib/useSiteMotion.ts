@@ -20,7 +20,7 @@ import { clamp, prefersReducedMotion } from "./motion";
  *  data-fly data-lat data-lon data-key       button that flies the nearest globe
  *  data-tz="Europe/London"                   live local clock
  *  data-drag                                 drag-to-scroll rail (mouse)
- *  data-autoscroll                           rail that steps to the next card on its own (small screens)
+ *  data-autoscroll                           rail that steps to the next card on its own (pauses on hover/touch)
  *  data-scroll-btn="1" data-target="#rail"   rail arrows
  *  data-journey                             guest-journey line: sets --p (0 to 1) as it scrolls past
  *
@@ -256,27 +256,34 @@ export function useSiteMotion(root: React.RefObject<HTMLElement | null>, key: st
         t?.scrollBy({ left: +(b.dataset.scrollBtn ?? 1) * t.clientWidth * 0.8, behavior: "smooth" });
       }),
     );
-    /* auto-advance rails: on small screens a rail steps to the next card by itself
-       while it is on screen and the visitor hasn't touched it lately */
+    /* auto-advance rails: a rail steps to the next card by itself while it is on screen,
+       pausing while the visitor hovers over it or has just scrolled, dragged or tapped it */
     $$<HTMLElement>("[data-autoscroll]").forEach((r) => {
       if (RM) return;
-      const mq = matchMedia("(max-width:980px)");
-      let visible = false, touched = 0;
+      let visible = false, touched = 0, hover = false, self = 0;
       const vio = new IntersectionObserver((es) => es.forEach((e) => (visible = e.isIntersecting)), { threshold: 0.3 });
       vio.observe(r);
       cleanups.push(() => vio.disconnect());
-      on(r, "scroll", () => (touched = performance.now()), { passive: true });
+      on(r, "scroll", () => { if (performance.now() - self > 900) touched = performance.now(); }, { passive: true });
       on(r, "pointerdown", () => (touched = performance.now()), { capture: true });
+      on(r, "pointerenter", (e: PointerEvent) => { if (e.pointerType === "mouse") hover = true; });
+      on(r, "pointerleave", () => (hover = false));
+      on(r, "focusin", () => (hover = true));
+      on(r, "focusout", () => (hover = false));
       const iv = setInterval(() => {
-        if (!mq.matches || !visible || document.hidden || performance.now() - touched < 3500) return;
+        if (!visible || hover || document.hidden || performance.now() - touched < 4000) return;
         const cs = $$<HTMLElement>(":scope > *", r);
         if (cs.length < 2) return;
-        const rr = r.getBoundingClientRect();
-        // the card sitting at the snap position is the current one; step to the next (wrap to first)
         const pad = parseFloat(getComputedStyle(r).scrollPaddingLeft) || 0;
-        const i = cs.findIndex((c) => c.getBoundingClientRect().left >= rr.left + pad - 12);
-        (cs[i + 1] ?? cs[0]).scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
-      }, 4000);
+        const max = r.scrollWidth - r.clientWidth;
+        // next card after the one sitting at the snap position; back to the first at the end
+        const rl = r.getBoundingClientRect().left;
+        const pos = (c: HTMLElement) => c.getBoundingClientRect().left - rl + r.scrollLeft - pad;
+        const next = cs.find((c) => pos(c) > r.scrollLeft + 12);
+        const left = r.scrollLeft >= max - 4 || !next ? 0 : Math.min(pos(next), max);
+        self = performance.now();
+        r.scrollTo({ left, behavior: "smooth" });
+      }, 3500);
       cleanups.push(() => clearInterval(iv));
     });
     $$<HTMLElement>("[data-journey]").forEach((tr) => {

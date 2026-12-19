@@ -120,9 +120,12 @@ function PromoPhone() {
           </div>
           <div className="pf-meta">
             <img src={asset("trex-mark-on-dark.webp")} alt="" width={34} height={34} />
-            <span className="col" style={{ gap: "3px", minWidth: 0 }}>
+            <span className="col pf-who">
               <b>trexlabs</b>
-              <span>Sri Lanka tourism <img className="pf-flag" src={asset("flag-lk.png")} alt="" width={14} height={10} /></span>
+              <span className="pf-sub">
+                <img className="pf-flag" src={asset("flag-lk.png")} alt="" width={14} height={10} />
+                Sri Lanka
+              </span>
             </span>
             <Link to="/contact?service=Website#quote" className="pf-follow">Get a quote</Link>
           </div>

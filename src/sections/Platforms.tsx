@@ -508,7 +508,7 @@ export function Platforms({ tone }: { tone: Tone }) {
                     </div>
                     <div className="mk-row">
                       <span className="mk-btn">Book now</span>
-                      <span className="mk-btn wa">
+                      <span className="mk-btn mk-wa">
                         <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9z" />
                           <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
@@ -746,9 +746,9 @@ export function Platforms({ tone }: { tone: Tone }) {
                     <div className="mk-scr">
                       <b className="mk-big">Chat</b>
                       <div className="mk-msg in">Can we add a cooking class tomorrow?</div>
-                      <div className="mk-msg out">Yes! I’ve added it for 4 pm. It’s in your plan now.</div>
+                      <div className="mk-msg out">Done! Added for 4 pm.</div>
                       <div className="mk-msg in">Perfect, thank you</div>
-                      <span className="mk-muted" style={{ marginTop: "auto" }}>Replied in 6 sec · AI concierge</span>
+                      <span className="mk-muted" style={{ marginTop: "auto" }}>AI concierge · 6 sec</span>
                     </div>
                   </div>
                 </div>

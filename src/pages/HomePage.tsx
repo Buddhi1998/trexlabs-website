@@ -148,7 +148,7 @@ const LOSS = [
     t: "Compare",
     q: "“Which one can we trust?”",
     lose: "An old, slow site on their phone, with no prices or reviews, so they move on.",
-    fix: ["A fast, modern website made for phones", "Clear packages, prices and real reviews", "Designs that build trust at a glance"],
+    fix: ["A fast, modern website made for phones", "Clear packages, prices and guest reviews", "Designs that build trust at a glance"],
     ico: "cy",
     d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",
   },
