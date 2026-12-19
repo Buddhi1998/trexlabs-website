@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://trexlabs.net/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image><image:loc>https://trexlabs.net/img/og.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://trexlabs.net/video/tourism-websites-poster.webp</video:thumbnail_loc>
+      <video:title>Tourism websites for Sri Lanka: turn foreign tourists into direct bookings</video:title>
+      <video:description>How a modern tourism website turns foreign tourists searching for Sri Lanka into WhatsApp inquiries and direct bookings.</video:description>
+      <video:content_loc>https://trexlabs.net/video/tourism-websites.mp4</video:content_loc>
+      <video:duration>95</video:duration>
+      <video:publication_date>2026-12-18</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://trexlabs.net/tourism-os</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://trexlabs.net/solutions</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image><image:loc>https://trexlabs.net/img/proj-09-salon-manali-site.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://trexlabs.net/work</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://trexlabs.net/about</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://trexlabs.net/contact</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>

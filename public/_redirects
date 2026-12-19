@@ -1,0 +1,2 @@
+# Every page is prebuilt as its own .html file (/about -> about.html), and Netlify serves 404.html
+# for unknown addresses, so no catch-all rule is needed.

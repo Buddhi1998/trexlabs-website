@@ -1,0 +1,29 @@
+/** Company details from the Trex Labs company profile (2026). */
+export const CONTACT = {
+  phone: "+94 11 491 7060",
+  phoneHref: "tel:+94114917060",
+  mobile: "+94 77 459 7060",
+  mobileHref: "tel:+94774597060",
+  email: "info@trexlabs.net",
+  whatsappUrl: "https://wa.me/94774597060",
+  office: "Nugegoda, Sri Lanka",
+  regNo: "PV 00336526",
+  /** Opens WhatsApp with a ready message asking for the quick 10-minute call. */
+  quickCallUrl:
+    "https://wa.me/94774597060?text=" +
+    encodeURIComponent("Hi Trex Labs, I'd like to book a quick 10-minute call about my business."),
+  /** WhatsApp chat with a ready first message (pass your own text to change it). */
+  whatsappChat: (msg = "Hi Trex Labs, I found you on your website and I'd like to talk about my business.") =>
+    "https://wa.me/94774597060?text=" + encodeURIComponent(msg),
+  /** Year Trex Labs started; the "8+ years" figures on the site come from this. */
+  since: 2018,
+};
+
+export const NAV = [
+  { to: "/", label: "Home" },
+  { to: "/tourism-os", label: "Tourism OS" },
+  { to: "/solutions", label: "Solutions" },
+  { to: "/work", label: "Work" },
+  { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact" },
+];
