@@ -6,8 +6,11 @@ import { applyRouteSeo } from "../lib/seo";
 import { CONTACT, NAV } from "../data/company";
 import { Assistant } from "./Assistant";
 import { WhatsAppButton, WaIcon } from "./WhatsAppButton";
-import { SiInstagram, SiTiktok, SiX } from "react-icons/si";
-import { FaLinkedin as SiLinkedin } from "react-icons/fa";
+import { RegionPicker, CookieConsent, Flag } from "./Region";
+import { REGIONS, setRegion, useRegion } from "../lib/region";
+import { pauseSmoothScroll, scrollToTarget, startSmoothScroll } from "../lib/smoothScroll";
+import { SiInstagram, SiTiktok, SiX, SiFacebook, SiYoutube, SiWhatsapp } from "react-icons/si";
+import { FaLinkedinIn as SiLinkedin } from "react-icons/fa";
 import { applySectionTones, initialTheme, saveTheme, savedTheme, type Theme } from "../lib/theme";
 
 function ThemeButton({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
@@ -29,7 +32,13 @@ function Nav({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => {
-    const on = () => setScrolled(scrollY > 20);
+    const nav = document.querySelector<HTMLElement>(".nav");
+    const on = () => {
+      setScrolled(scrollY > 20);
+      // reading progress line under the header
+      const max = document.documentElement.scrollHeight - innerHeight;
+      nav?.style.setProperty("--sp", max > 0 ? Math.min(1, scrollY / max).toFixed(4) : "0");
+    };
     on();
     addEventListener("scroll", on, { passive: true });
     return () => removeEventListener("scroll", on);
@@ -38,6 +47,7 @@ function Nav({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
   // Lock the page behind the open drawer.
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    pauseSmoothScroll(open);
     return () => {
       document.body.style.overflow = "";
     };
@@ -66,7 +76,10 @@ function Nav({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
           <div className="cta">
             <Link className="btn g sm nav-demo" to="/tourism-os#demo">Book a demo</Link>
             <Link className="btn p sm nav-quote" to="/contact#quote">Get a quote</Link>
-            <ThemeButton theme={theme} onToggle={onToggle} />
+            <RegionPicker />
+            <span className="nav-theme">
+              <ThemeButton theme={theme} onToggle={onToggle} />
+            </span>
             <button className="menu-btn" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 {open ? <path d="M6 6l12 12M18 6 6 18" /> : (
@@ -80,12 +93,16 @@ function Nav({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
           </div>
         </div>
       </header>
-      <div className={"drawer" + (open ? " open" : "")} inert={!open} aria-hidden={!open}>
+      <div className={"drawer" + (open ? " open" : "")} inert={!open} aria-hidden={!open} data-lenis-prevent="">
         {NAV.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === "/"}>
             {n.label}
           </NavLink>
         ))}
+        <div className="drawer-prefs">
+          <span>Light or dark</span>
+          <ThemeButton theme={theme} onToggle={onToggle} />
+        </div>
         <Link to="/contact#quote" className="btn p" style={{ marginTop: 20, width: "100%" }}>Get a free quote</Link>
         <a href={CONTACT.whatsappChat()} target="_blank" rel="noopener noreferrer" className="btn wa-btn" style={{ marginTop: 10, width: "100%" }}>
           <WaIcon size={20} /> Chat on WhatsApp
@@ -98,19 +115,39 @@ function Nav({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
 }
 
 function Footer() {
+  const region = useRegion();
   return (
     <footer className="foot">
-      <div className="wrap">
+      <div className="foot-fx" aria-hidden="true">
+        <div className="foot-grid" />
+        <i className="foot-glow g1" />
+        <i className="foot-glow g2" />
+      </div>
+      <div className="wrap" style={{ position: "relative" }}>
         <div className="fgrid">
           <div className="col" style={{ gap: "18px" }}>
             <img className="logo-d" src={asset("logo-on-dark.webp")} alt="Trex Labs" width={127} height={34} style={{ height: 34, width: "auto", alignSelf: "flex-start" }} />
-            <img className="logo-l" src={asset("logo-on-light.webp")} alt="" width={127} height={34} style={{ height: 34, width: "auto", alignSelf: "flex-start" }} />
             <p className="small" style={{ maxWidth: 340 }}>
               Building technology since {CONTACT.since}, with a focus on travel and tourism. More inquiries and more bookings through AI, websites, apps, systems and marketing.
             </p>
-            <div className="row" style={{ gap: "10px", flexWrap: "wrap" }}>
-              {["Sri Lanka", "UK", "Australia", "New Zealand"].map((c) => (
-                <span className="chip" key={c}>{c}</span>
+            <div className="socials" aria-label="Trex Labs on social media">
+              {CONTACT.socials
+                .filter((x) => x.href)
+                .map((x) => (
+                  <a key={x.name} className={"so so-" + x.name.toLowerCase()} href={x.href} target="_blank" rel="noopener noreferrer me" aria-label={`Trex Labs on ${x.name}`} title={x.name}>
+                    {x.name === "Facebook" ? <SiFacebook size={17} /> : x.name === "LinkedIn" ? <SiLinkedin size={17} /> : x.name === "Instagram" ? <SiInstagram size={17} /> : x.name === "YouTube" ? <SiYoutube size={18} /> : x.name === "TikTok" ? <SiTiktok size={16} /> : <SiX size={15} />}
+                  </a>
+                ))}
+              <a className="so so-whatsapp" href={CONTACT.whatsappChat()} target="_blank" rel="noopener noreferrer" aria-label="Chat with Trex Labs on WhatsApp" title="WhatsApp">
+                <SiWhatsapp size={17} />
+              </a>
+            </div>
+            <div className="row" style={{ gap: "8px", flexWrap: "wrap" }}>
+              {REGIONS.filter((x) => x.flag).map((x) => (
+                <button type="button" className={"chip fchip" + (region?.code === x.code ? " on" : "")} key={x.code} onClick={() => setRegion(x.code)} aria-pressed={region?.code === x.code} title={`Set your country to ${x.name}`}>
+                  <Flag r={x} size={16} />
+                  {x.short === "UK" ? "UK" : x.name}
+                </button>
               ))}
             </div>
           </div>
@@ -127,6 +164,7 @@ function Footer() {
             <Link to="/about">About</Link>
             <Link to="/work">Work</Link>
             <Link to="/solutions">Solutions</Link>
+            <Link to="/contact#visit">Visit our office</Link>
             <Link to="/design-system">Design system</Link>
           </div>
           <div>
@@ -137,19 +175,18 @@ function Footer() {
             </a>
             <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
             <Link to="/contact#visit" className="small">{CONTACT.office} · visits by appointment</Link>
-            <div className="socials" aria-label="Trex Labs on social media">
-              {CONTACT.socials.map((s) => (
-                <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer me" aria-label={`Trex Labs on ${s.name}`} title={s.name}>
-                  {s.name === "LinkedIn" ? <SiLinkedin size={16} /> : s.name === "Instagram" ? <SiInstagram size={16} /> : s.name === "TikTok" ? <SiTiktok size={16} /> : <SiX size={15} />}
-                </a>
-              ))}
-            </div>
           </div>
         </div>
         <BigWord />
-        <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "12px", marginTop: "28px" }}>
-          <span className="small">© 2026 Trex Labs (Pvt) Ltd · Reg. {CONTACT.regNo}</span>
-          <span className="small">8+ years in tech · Built in Sri Lanka, for travel everywhere.</span>
+        <div className="foot-bar">
+          <span className="small">© 2026 Trex Labs (Pvt) Ltd · Reg. {CONTACT.regNo} · 8+ years in tech</span>
+          <span className="foot-links">
+            <Link to="/privacy">Privacy &amp; cookies</Link>
+            <span aria-hidden="true">|</span>
+            <button type="button" onClick={() => window.dispatchEvent(new Event("trex-cookie-settings"))}>
+              Cookie settings
+            </button>
+          </span>
         </div>
       </div>
     </footer>
@@ -157,8 +194,8 @@ function Footer() {
 }
 
 /**
- * The large "Trex Labs" word in the footer. Its letters rise into place one after another as the footer
- * scrolls into view (driven by scroll position), then a slow light sweep runs across them.
+ * The large "Trex Labs" word in the footer. When it comes into view, the letters spring up one after
+ * another out of a blur; then a slow light sweep runs across them. It replays each time it comes back into view.
  */
 function BigWord() {
   const ref = useRef<HTMLDivElement>(null);
@@ -166,30 +203,27 @@ function BigWord() {
     const el = ref.current;
     if (!el) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.style.setProperty("--bp", "1");
-      el.classList.add("done");
+      el.classList.add("bw-in", "bw-done");
       return;
     }
-    let raf = 0;
-    const upd = () => {
-      raf = 0;
-      const r = el.getBoundingClientRect();
-      const vh = innerHeight;
-      // 0 when the word's top reaches the bottom of the screen, 1 once the whole word is in view
-      const p = Math.min(1, Math.max(0, (vh - r.top) / (r.height + 40)));
-      el.style.setProperty("--bp", p.toFixed(3));
-      el.classList.toggle("done", p > 0.92);
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(upd);
-    };
-    addEventListener("scroll", onScroll, { passive: true });
-    addEventListener("resize", onScroll);
-    upd();
+    let t = 0;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && e.intersectionRatio >= 0.35) {
+          el.classList.add("bw-in");
+          clearTimeout(t);
+          t = window.setTimeout(() => el.classList.add("bw-done"), 1700);
+        } else if (!e.isIntersecting) {
+          clearTimeout(t);
+          el.classList.remove("bw-in", "bw-done");
+        }
+      },
+      { threshold: [0, 0.35] },
+    );
+    io.observe(el);
     return () => {
-      removeEventListener("scroll", onScroll);
-      removeEventListener("resize", onScroll);
-      cancelAnimationFrame(raf);
+      io.disconnect();
+      clearTimeout(t);
     };
   }, []);
   return (
@@ -214,13 +248,13 @@ function useScrollToHash() {
       let raf = 0;
       const find = () => {
         const el = document.getElementById(id);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (el) scrollToTarget(el);
         else if (tries++ < 90) raf = requestAnimationFrame(find);
       };
       raf = requestAnimationFrame(find);
       return () => cancelAnimationFrame(raf);
     } else {
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      scrollToTarget(0, { immediate: true });
     }
   }, [pathname, hash]);
 }
@@ -257,7 +291,7 @@ function ScrollTop() {
       type="button"
       className="totop"
       aria-label="Back to top"
-      onClick={() => scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={() => scrollToTarget(0)}
     >
       <svg className="ring" viewBox="0 0 50 50" aria-hidden="true">
         <circle cx="25" cy="25" r="23" stroke="rgba(255,255,255,.14)" />
@@ -297,6 +331,7 @@ export function Layout() {
   const { pathname } = useLocation();
   const { theme, toggle } = useTheme();
   useScrollToHash();
+  useEffect(() => startSmoothScroll(), []);
 
   // Colour the sections for the theme, and again whenever a page's sections arrive (pages load on demand).
   useLayoutEffect(() => {
@@ -318,6 +353,7 @@ export function Layout() {
       <Nav theme={theme} onToggle={toggle} />
       <ScrollTop />
       <WhatsAppButton />
+      <CookieConsent />
       <Assistant />
       <main ref={main} key={pathname}>
         <Outlet />

@@ -42,6 +42,7 @@ function usePrefetchPages() {
   }, []);
 }
 const DesignSystemPage = lazy(() => import("./pages/DesignSystemPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 // npm run build          -> clean URLs (/work), for a real web host
@@ -64,6 +65,7 @@ export default function App() {
             <Route path="about" element={<AboutPage />} />
             <Route path="contact" element={<ContactPage />} />
             <Route path="design-system" element={<DesignSystemPage />} />
+            <Route path="privacy" element={<PrivacyPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

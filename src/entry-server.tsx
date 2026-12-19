@@ -15,6 +15,7 @@ import WorkPage from "./pages/WorkPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
 import DesignSystemPage from "./pages/DesignSystemPage";
+import PrivacyPage from "./pages/PrivacyPage";
 import NotFound from "./pages/NotFound";
 
 export { headHtml, ROUTE_META } from "./lib/seo";
@@ -33,6 +34,7 @@ export function render(url: string): string {
           <Route path="about" element={<AboutPage />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="design-system" element={<DesignSystemPage />} />
+          <Route path="privacy" element={<PrivacyPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

@@ -107,3 +107,12 @@ public/img/           all images
 | `npm run typecheck` | Check TypeScript types |
 
 © 2026 Trex Labs (Pvt) Ltd
+
+## Visitor features (December 2026)
+
+- **Country picker and personalisation**: `src/lib/region.ts`, `src/components/Region.tsx`. The country comes from `api/geo.js` (a Vercel Edge Function reading Vercel's IP-country header, which returns only a two-letter code), falling back to the browser time zone. It sets the header flag, the quote form's country, the first WhatsApp message and the "outside Sri Lanka" note.
+- **Cookie banner**: asks once and stores `trex-consent` (`all` or `essential`). Google Analytics (`VITE_GA_ID`) loads only after "Accept all". "Cookie settings" in the footer reopens it. The Privacy page is at `/privacy` (`src/pages/PrivacyPage.tsx`).
+- **Smooth scrolling**: Lenis (`src/lib/smoothScroll.ts`), on mouse and trackpad only, and off when the visitor prefers reduced motion. Add `data-lenis-prevent` to any inner scroll area.
+- **Loading screen**: inline in `index.html` (`#preload`). It shows on the first page of a visit only, for under 2 seconds.
+- **Office map**: `src/sections/Trust.tsx` (`OFFICE` coordinates, `MAP_LINK`).
+- **Social icons**: `socials` in `src/data/company.ts`. Add the Facebook and YouTube addresses there to show those icons.

@@ -3,6 +3,7 @@ import { Split } from "../components/Split";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { checkEmail, checkPhone, sendQuote } from "../lib/quote";
+import { useRegion } from "../lib/region";
 import { CONTACT } from "../data/company";
 import { WaIcon } from "../components/WhatsAppButton";
 import { VisitOffice, OverseasNote } from "../sections/Trust";
@@ -25,6 +26,15 @@ function QuoteForm() {
       if (sel) sel.value = "Salon, spa or beauty";
     }
   }, [pre]);
+  // Fill in the visitor's country from their region, unless they've typed one already.
+  const region = useRegion();
+  useEffect(() => {
+    const c = form.current?.querySelector<HTMLInputElement>("#ct");
+    if (c && region && region.code !== "INTL" && (!c.value || c.dataset.auto === "1")) {
+      c.value = region.name;
+      c.dataset.auto = "1";
+    }
+  }, [region]);
   type Errs = Partial<Record<"name" | "email" | "phone", string>>;
   const [errs, setErrs] = useState<Errs>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
@@ -171,7 +181,7 @@ function QuoteForm() {
         </div>
         <div className="field">
           <label htmlFor="ct">Country</label>
-          <input id="ct" name="country" autoComplete="country-name" />
+          <input id="ct" name="country" autoComplete="country-name" onInput={(e) => (e.currentTarget.dataset.auto = "0")} />
         </div>
       </div>
       <div className="grid2" style={{ gap: "16px" }}>

@@ -14,12 +14,15 @@ export const CONTACT = {
   whatsappChat: (msg = "Hi Trex Labs, I found you on your website and I'd like to talk about my business.") =>
     "https://wa.me/94774597060?text=" + encodeURIComponent(msg),
   /** Official social profiles (from the company profile). */
+  // Add the Facebook page and YouTube channel addresses to show those icons too (empty ones are hidden).
   socials: [
+    { name: "Facebook", href: "" },
     { name: "LinkedIn", href: "https://www.linkedin.com/company/trex-labs" },
     { name: "Instagram", href: "https://www.instagram.com/trex_labs" },
+    { name: "YouTube", href: "" },
     { name: "TikTok", href: "https://www.tiktok.com/@trex_labs" },
     { name: "X", href: "https://x.com/TrexLabs" },
-  ],
+  ] as { name: "Facebook" | "LinkedIn" | "Instagram" | "YouTube" | "TikTok" | "X"; href: string }[],
   /** Year Trex Labs started; the "8+ years" figures on the site come from this. */
   since: 2018,
 };

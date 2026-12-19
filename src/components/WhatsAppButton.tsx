@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { SiWhatsapp } from "react-icons/si";
 import { CONTACT } from "../data/company";
+import { inText, useRegion } from "../lib/region";
 
 /** The first message is about the page the visitor is on, so the team knows what they were reading. */
 const TOPIC: Record<string, string> = {
@@ -27,6 +28,9 @@ export function WaIcon({ size = 18 }: { size?: number }) {
  */
 export function WhatsAppButton() {
   const { pathname } = useLocation();
+  const region = useRegion();
+  const base = pageMessage(pathname) ?? "Hi Trex Labs, I found you on your website and I'd like to talk about my business.";
+  const msg = region && region.code !== "INTL" ? `${base} I'm based in ${inText(region)}.` : base;
   const [hello, setHello] = useState(false);
 
   useEffect(() => {
@@ -67,7 +71,7 @@ export function WhatsAppButton() {
       )}
       <a
         className="wa-fab"
-        href={CONTACT.whatsappChat(pageMessage(pathname))}
+        href={CONTACT.whatsappChat(msg)}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Chat with Trex Labs on WhatsApp, ${CONTACT.mobile}`}

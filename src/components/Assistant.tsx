@@ -106,7 +106,7 @@ export function Assistant() {
         <span className="ast-fab-t">Ask Trex AI</span>
       </button>
 
-      <div id="ast-panel" className={"ast" + (open ? " open" : "")} role="dialog" aria-label="Trex Labs assistant" aria-modal="false" inert={!open} aria-hidden={!open}>
+      <div id="ast-panel" data-lenis-prevent="" className={"ast" + (open ? " open" : "")} role="dialog" aria-label="Trex Labs assistant" aria-modal="false" inert={!open} aria-hidden={!open}>
         <div className="ast-head">
           <span className="ast-av" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

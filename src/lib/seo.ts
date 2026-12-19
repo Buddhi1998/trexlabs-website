@@ -54,6 +54,11 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     title: "Design System · Trex Labs",
     description: "The Trex Labs design system: colours, type, components and motion used across the site and products.",
   },
+  "/privacy": {
+    label: "Privacy",
+    title: "Privacy & Cookies · Trex Labs",
+    description: "How Trex Labs (Pvt) Ltd handles information from this website: quote requests, WhatsApp, your country, cookies and analytics, and your choices.",
+  },
 };
 
 const NOT_FOUND: RouteMeta = {
@@ -83,6 +88,8 @@ function orgGraph(): object[] {
       description:
         "Trex Labs (Pvt) Ltd is a Sri Lankan technology company, founded in 2018, that builds tourism websites, booking systems, AI assistants, mobile apps, salon booking solutions, digital marketing and Tourism OS for tour operators, DMCs, hotels and travel agencies.",
       address: { "@type": "PostalAddress", addressLocality: "Nugegoda", addressRegion: "Western Province", addressCountry: "LK" },
+      geo: { "@type": "GeoCoordinates", latitude: 6.8687021, longitude: 79.8890725 },
+      hasMap: "https://maps.app.goo.gl/gQm3uo1D5KaczjJQ7",
       contactPoint: [
         { "@type": "ContactPoint", telephone: CONTACT.phone, contactType: "sales", email: CONTACT.email, areaServed: ["LK", "GB", "AU", "NZ"], availableLanguage: ["en", "si"] },
         { "@type": "ContactPoint", telephone: CONTACT.mobile, contactType: "customer support", areaServed: ["LK", "GB", "AU", "NZ"], availableLanguage: ["en", "si"] },
@@ -99,7 +106,7 @@ function orgGraph(): object[] {
         "Search engine optimisation for travel",
         "Growth strategy and sales for tourism businesses",
       ],
-      sameAs: CONTACT.socials.map((x) => x.href),
+      sameAs: CONTACT.socials.filter((x) => x.href).map((x) => x.href),
       makesOffer: SERVICES.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.name, url: s.url } })),
     },
     {

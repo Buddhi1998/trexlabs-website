@@ -32,25 +32,79 @@
     <!-- Google Search Console: set VITE_GSC_ID in .env to the verification content value. -->
     <meta name="google-site-verification" content="%VITE_GSC_ID%" />
     <script>
-      // Google Analytics (GA4). Loads only when VITE_GA_ID is set in .env, so a
-      // missing/placeholder value never ships a request to Google.
+      // Google Analytics (GA4). Loads only when VITE_GA_ID is set in .env AND the visitor chose
+      // "Accept all" in the cookie banner (stored as trex-consent = all). The banner calls trexLoadGA().
       (function () {
-        var id = "%VITE_GA_ID%";
-        if (!id || id.indexOf("%") !== -1) return;
-        var s = document.createElement("script");
-        s.async = true;
-        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
-        document.head.appendChild(s);
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { window.dataLayer.push(arguments); }
-        window.gtag = gtag;
-        gtag("js", new Date());
-        gtag("config", id, { anonymize_ip: true });
+        var id = "%VITE_GA_ID%", loaded = false;
+        window.trexLoadGA = function () {
+          if (loaded || !id || id.indexOf("%") !== -1) return;
+          loaded = true;
+          var s = document.createElement("script");
+          s.async = true;
+          s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+          document.head.appendChild(s);
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { window.dataLayer.push(arguments); }
+          window.gtag = gtag;
+          gtag("js", new Date());
+          gtag("config", id, { anonymize_ip: true });
+        };
+        try { if (localStorage.getItem("trex-consent") === "all") window.trexLoadGA(); } catch (e) {}
       })();
     </script>
+    <style>
+      #preload{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#01040D;color:#fff;transition:clip-path .85s cubic-bezier(.7,0,.2,1),opacity .6s ease .25s;clip-path:inset(0 0 0 0)}
+      #preload.out{clip-path:inset(0 0 100% 0);opacity:0}
+      #preload .pl-in{display:flex;flex-direction:column;align-items:center;gap:16px;transition:transform .7s cubic-bezier(.7,0,.2,1),opacity .4s}
+      #preload.out .pl-in{transform:translateY(-40px);opacity:0}
+      .pl-mark{position:relative;width:92px;height:92px;display:grid;place-items:center}
+      .pl-mark img{width:56px;height:56px;border-radius:14px;position:relative}
+      .pl-mark i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,#1A56DB 75%,#12E2F0 100%);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%);animation:plspin 1s linear infinite}
+      .pl-word{display:flex;font:800 22px/1 Sora,system-ui,sans-serif;letter-spacing:-.02em}
+      .pl-word span{display:inline-block;opacity:0;transform:translateY(14px);animation:plup .6s cubic-bezier(.2,.9,.25,1.1) forwards}
+      .pl-word span:nth-child(2){animation-delay:.05s}.pl-word span:nth-child(3){animation-delay:.1s}.pl-word span:nth-child(4){animation-delay:.15s}.pl-word span:nth-child(6){animation-delay:.25s}.pl-word span:nth-child(7){animation-delay:.3s}.pl-word span:nth-child(8){animation-delay:.35s}.pl-word span:nth-child(9){animation-delay:.4s}
+      .pl-bar{width:150px;height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+      .pl-bar b{display:block;height:100%;width:100%;background:linear-gradient(90deg,#1A56DB,#12E2F0);transform-origin:left;animation:plbar 1.3s cubic-bezier(.4,0,.2,1) forwards}
+      .pl-k{font:600 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#7F90B5}
+      @keyframes plspin{to{transform:rotate(1turn)}}
+      @keyframes plup{to{opacity:1;transform:none}}
+      @keyframes plbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+      html.pl-on{overflow:hidden}
+      @media (prefers-reduced-motion:reduce){#preload{display:none}}
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <!-- Loading screen: first page of a visit only, under 2 seconds, skipped for reduced motion. -->
+    <div id="preload" aria-hidden="true">
+      <div class="pl-in">
+        <div class="pl-mark"><i></i><img src="/img/trex-mark-on-dark.webp" alt="" width="56" height="56" /></div>
+        <div class="pl-word"><span>T</span><span>r</span><span>e</span><span>x</span><span>&nbsp;</span><span>L</span><span>a</span><span>b</span><span>s</span></div>
+        <div class="pl-bar"><b></b></div>
+        <p class="pl-k">Loading experience</p>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var el = document.getElementById("preload"), seen = false;
+        try { seen = sessionStorage.getItem("trex-seen") === "1"; sessionStorage.setItem("trex-seen", "1"); } catch (e) {}
+        if (!el) return;
+        if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.remove(); return; }
+        document.documentElement.classList.add("pl-on");
+        var t0 = Date.now(), done = false;
+        function hide() {
+          if (done) return; done = true;
+          var wait = Math.max(0, 750 - (Date.now() - t0));
+          setTimeout(function () {
+            el.classList.add("out");
+            document.documentElement.classList.remove("pl-on");
+            setTimeout(function () { el.remove(); }, 900);
+          }, wait);
+        }
+        if (document.readyState === "complete") hide(); else addEventListener("load", hide);
+        setTimeout(hide, 1600);
+      })();
+    </script>
     <script>
       // Prebuilt pages: colour the sections for dark/light mode before the first paint (same rule as src/lib/theme.ts).
       (function () { var th = document.documentElement.dataset.theme, prev = null, run = -1;

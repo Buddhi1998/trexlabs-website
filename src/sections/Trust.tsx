@@ -2,7 +2,9 @@ import { Link } from "react-router-dom";
 import { Arrow } from "../components/Icon";
 import { WaIcon } from "../components/WhatsAppButton";
 import { CONTACT } from "../data/company";
+import { asset } from "../lib/asset";
 import type { Tone } from "../lib/types";
+import { inText, useRegion } from "../lib/region";
 
 /** Live client sites anyone can open and test. */
 const LIVE = [
@@ -71,6 +73,10 @@ export function ProofBand({ tone = "mist", reviewsHref = "#reviews" }: { tone?: 
 
 /** For businesses outside Sri Lanka: ask for samples that match their market. */
 export function OverseasNote({ tone = "light" }: { tone?: Tone }) {
+  const region = useRegion();
+  // Visitors in Sri Lanka don't need this; everyone else sees it addressed to their country.
+  if (region?.code === "LK") return null;
+  const where = region && region.code !== "INTL" ? inText(region) : null;
   return (
     <section className={`${tone} overseas-sect`}>
       <div className="wrap">
@@ -82,7 +88,7 @@ export function OverseasNote({ tone = "light" }: { tone?: Tone }) {
             </svg>
           </span>
           <div className="col" style={{ gap: "8px", minWidth: 0 }}>
-            <h2 className="h3">Outside Sri Lanka? Ask for samples from your market.</h2>
+            <h2 className="h3">{where ? `Based in ${where}? Ask for samples from your market.` : "Outside Sri Lanka? Ask for samples from your market."}</h2>
             <p className="small" style={{ fontSize: "15px" }}>
               Most of our travel work is for Sri Lankan brands, and we also build for businesses in the UK, Australia and New Zealand. Tell us where you are and what you sell, and we’ll send you examples that match your market.
             </p>
@@ -90,7 +96,7 @@ export function OverseasNote({ tone = "light" }: { tone?: Tone }) {
           <div className="row ov-cta">
             <a
               className="btn wa-btn"
-              href={CONTACT.whatsappChat("Hi Trex Labs, my business is based in (country). Could you share samples that fit my market?")}
+              href={CONTACT.whatsappChat(`Hi Trex Labs, my business is based in ${where ?? "(country)"}. Could you share samples that fit my market?`)}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -106,12 +112,10 @@ export function OverseasNote({ tone = "light" }: { tone?: Tone }) {
   );
 }
 
-/**
- * What the map and "Get directions" search for. Trex Labs isn't on Google Maps yet, so this shows Nugegoda.
- * Once the office has a Google Business Profile (or to pin the exact building), put the full street address
- * here, e.g. "No. 12, Example Road, Nugegoda, Sri Lanka".
- */
-const MAP_Q = "Nugegoda, Sri Lanka";
+/** The Trex Labs office pin (from the Google Maps link the team shared). */
+const OFFICE = { lat: 6.8687021, lng: 79.8890725 };
+const MAP_LINK = "https://maps.app.goo.gl/gQm3uo1D5KaczjJQ7";
+const DIRECTIONS = `https://www.google.com/maps/dir/?api=1&destination=${OFFICE.lat},${OFFICE.lng}`;
 
 /** Visit the office: location, map and booking an appointment. */
 export function VisitOffice({ tone = "light" }: { tone?: Tone }) {
@@ -151,7 +155,7 @@ export function VisitOffice({ tone = "light" }: { tone?: Tone }) {
             >
               <WaIcon size={20} /> Book a visit
             </a>
-            <a className="btn g" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAP_Q)}`} target="_blank" rel="noopener noreferrer">
+            <a className="btn g" href={DIRECTIONS} target="_blank" rel="noopener noreferrer">
               Get directions
             </a>
           </div>
@@ -159,11 +163,18 @@ export function VisitOffice({ tone = "light" }: { tone?: Tone }) {
         <div className="visit-map" data-r="scale" data-d=".1">
           <iframe
             title="Map showing the Trex Labs office in Nugegoda, Sri Lanka"
-            src={`https://www.google.com/maps?q=${encodeURIComponent(MAP_Q)}&z=15&output=embed`}
+            src={`https://www.google.com/maps?q=${OFFICE.lat},${OFFICE.lng}&z=17&hl=en&output=embed`}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             allowFullScreen
           />
+          <a className="map-tag" href={MAP_LINK} target="_blank" rel="noopener noreferrer">
+            <img src={asset("trex-mark-on-dark.webp")} alt="" width={30} height={30} />
+            <span className="col">
+              <b>Trex Labs (Pvt) Ltd</b>
+              <span>Nugegoda, Sri Lanka · open in Google Maps</span>
+            </span>
+          </a>
         </div>
       </div>
     </section>

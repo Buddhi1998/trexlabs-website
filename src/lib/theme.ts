@@ -50,7 +50,8 @@ export function applySectionTones(theme: Theme) {
       return;
     }
     if (el.tagName === "FOOTER") {
-      el.className = `${base} ${theme}`.trim();
+      // The footer stays dark in both modes (a deep, glowing close to every page).
+      el.className = `${base} dark`.trim();
       return;
     }
     if (tone !== prev) {
