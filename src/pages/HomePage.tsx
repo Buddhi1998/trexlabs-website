@@ -14,6 +14,10 @@ import { AiSalon } from "../sections/AiSalon";
 import { ClientLogos } from "../sections/ClientLogos";
 import { TourismPromo } from "../sections/TourismPromo";
 import { VideoReviews } from "../components/VideoReviews";
+import { Arrow } from "../components/Icon";
+import { WaIcon } from "../components/WhatsAppButton";
+import { CONTACT } from "../data/company";
+import { ProofBand, OverseasNote } from "../sections/Trust";
 
 
 function Hero() {
@@ -37,7 +41,7 @@ function Hero() {
           </Link>
           <Split as="h1" className="mega">{"The digital engine of "}<span className="grad">travel.</span></Split>
           <p className="lead" data-r="" data-d=".45" style={{ maxWidth: "580px" }}>
-            More inquiries, more direct bookings and less admin for Sri Lanka’s inbound tour operators, DMCs, hotels and travel agencies, and travel brands worldwide. AI, websites and automation from a team with 8+ years in travel.
+            More inquiries, more direct bookings and less admin for Sri Lanka’s inbound tour operators, DMCs, hotels and travel agencies, and travel brands worldwide. AI, websites and automation from a team with 8+ years in tech.
           </p>
           <div className="row" data-r="" data-d=".6" style={{ gap: "14px", flexWrap: "wrap" }}>
             <Link to="/contact#quote" className="btn p">
@@ -52,8 +56,8 @@ function Hero() {
             <div className="yrs-badge">
               <span className="yrs-n grad">8+</span>
               <span className="col">
-                <b>years in travel tech</b>
-                <span className="small">Building for travel brands since 2018</span>
+                <b>years in tech</b>
+                <span className="small">Building technology since 2018</span>
               </span>
             </div>
             <div className="col" style={{ gap: "4px" }}>
@@ -124,23 +128,72 @@ function Manifesto() {
     <section className="dark sect" style={{ paddingBottom: "40px" }}>
       <div className="wrap">
         <Scrub as="p" className="h2 center mx" style={{ maxWidth: "1100px", fontWeight: "600" }}>
-          For more than 8 years we’ve helped travel businesses win guests online with websites, apps, AI and marketing. Now we’ve put it all into one operating system.
+          For more than 8 years we’ve built websites, apps, AI and marketing that win businesses more customers. Now we’ve put everything a travel brand needs into one operating system.
         </Scrub>
       </div>
     </section>
   );
 }
 
+const LOSS = [
+  {
+    t: "Search",
+    q: "“Best tours in Sri Lanka?”",
+    lose: "You don’t show up on Google, Instagram or AI search, so they never hear of you.",
+    fix: ["SEO experts get you ranked on Google and AI search", "Social campaigns, posters and reels", "Destination pages that rank"],
+    ico: "",
+    d: "M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z",
+  },
+  {
+    t: "Compare",
+    q: "“Which one can we trust?”",
+    lose: "An old, slow site on their phone, with no prices or reviews, so they move on.",
+    fix: ["A fast, modern website made for phones", "Clear packages, prices and real reviews", "Designs that build trust at a glance"],
+    ico: "cy",
+    d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",
+  },
+  {
+    t: "Ask",
+    q: "“Can you plan 10 days for us?”",
+    lose: "They message three companies. The one that answers first usually wins.",
+    fix: ["An AI assistant that replies in seconds, 24/7", "WhatsApp, email and web chat in one inbox", "Instant quotes from an itinerary builder"],
+    ico: "co",
+    d: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  },
+  {
+    t: "Book",
+    q: "“Great, let’s book it.”",
+    lose: "Too many steps, or the booking goes through a third-party site that takes a commission.",
+    fix: ["Direct booking with live pricing", "One-tap WhatsApp booking", "No commission on your own website"],
+    ico: "",
+    d: "M8 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM19 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6",
+  },
+  {
+    t: "Return",
+    q: "“Best trip of our lives.”",
+    lose: "No follow-up after the trip, so no review, no referral and no repeat booking.",
+    fix: ["Review requests after every trip", "Repeat-guest and referral offers", "Reports on what sells"],
+    ico: "cy",
+    d: "m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z",
+  },
+];
+
+const FIX_STEPS = [
+  { t: "We analyse", d: "A free check of where you lose guests today: search, website, replies and bookings." },
+  { t: "We give you a written plan", d: "What to fix first, the price and the timeline. No obligation to go ahead." },
+  { t: "Our experts do the work", d: "SEO and marketing experts get you found, designers and engineers build your site, AI engineers set up instant replies." },
+];
+
 function GuestJourney() {
   return (
     <section className="light sect" id="expertise">
       <div className="wrap">
         <div>
-          <div className="col" style={{ gap: "22px", maxWidth: "760px" }}>
-            <span className="eyebrow" data-r="">Travel and tourism expertise</span>
-            <Split as="h2" className="h2">We know every step of the guest’s journey.</Split>
+          <div className="col" style={{ gap: "22px", maxWidth: "780px" }}>
+            <span className="eyebrow" data-r="">Why you’re missing guests</span>
+            <Split as="h2" className="h2">Think like a traveller. Would they find you?</Split>
             <p className="lead" data-r="" data-d=".15">
-              Eight years building for travel agencies, tour operators, DMCs and hotels means we build for the whole trip, from the first daydream to the five-star review.
+              A friend says “you must see Sri Lanka”, so they search for a tour. If your company doesn’t show up, looks out of date or replies a day later, they book with a competitor who did better. Here is where it happens, and what we do about it.
             </p>
           </div>
         </div>
@@ -154,179 +207,60 @@ function GuestJourney() {
             </span>
           </div>
           <div className="jn-grid">
-            <article className="jn" data-r="" data-d="0.0">
-              <div className="jn-top">
-                <span className="jn-n">01</span>
-                <span className="ico sm ">
-                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
-                    <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
-                  </svg>
+            {LOSS.map((st, i) => (
+              <article className="jn" data-r="" data-d={(i * 0.08).toFixed(2)} key={st.t}>
+                <div className="jn-top">
+                  <span className="jn-n">{String(i + 1).padStart(2, "0")}</span>
+                  <span className={"ico sm " + st.ico}>
+                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d={st.d} />
+                    </svg>
+                  </span>
+                </div>
+                <h3 className="h3">{st.t}</h3>
+                <p className="jn-q">{st.q}</p>
+                <p className="jn-loss">
+                  <b>Where you lose them</b>
+                  {st.lose}
+                </p>
+                <span className="jn-fixk">What we do</span>
+                <ul className="jn-list">
+                  {st.fix.map((f) => (
+                    <li key={f}>
+                      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </div>
+        <div className="fix-steps" data-r="">
+          <div className="fix-head">
+            <span className="eyebrow">Our procedure</span>
+            <h3 className="h3">How we win those guests back for you.</h3>
+          </div>
+          <ol className="fix-list">
+            {FIX_STEPS.map((f, i) => (
+              <li key={f.t}>
+                <span className="fix-n grad">{i + 1}</span>
+                <span className="col" style={{ gap: "6px" }}>
+                  <b>{f.t}</b>
+                  <span className="small">{f.d}</span>
                 </span>
-              </div>
-              <h3 className="h3">Dream</h3>
-              <p className="jn-q">“Where should we go next?”</p>
-              <p className="small">Travellers scroll, search and save ideas.</p>
-              <ul className="jn-list">
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>Scroll-stopping social campaigns</span>
-                </li>
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>Destination pages that rank</span>
-                </li>
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>Tour package posters and reels</span>
-                </li>
-              </ul>
-            </article>
-            <article className="jn" data-r="" data-d="0.08">
-              <div className="jn-top">
-                <span className="jn-n">02</span>
-                <span className="ico sm cy">
-                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="6" cy="19" r="3" />
-                    <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
-                    <circle cx="18" cy="5" r="3" />
-                  </svg>
-                </span>
-              </div>
-              <h3 className="h3">Plan</h3>
-              <p className="jn-q">“Can you make us a 10-day trip?”</p>
-              <p className="small">They ask questions in their own language.</p>
-              <ul className="jn-list">
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>AI replies in seconds, 24/7</span>
-                </li>
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>Itinerary builder with instant quotes</span>
-                </li>
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>WhatsApp, email and web chat in one inbox</span>
-                </li>
-              </ul>
-            </article>
-            <article className="jn" data-r="" data-d="0.16">
-              <div className="jn-top">
-                <span className="jn-n">03</span>
-                <span className="ico sm co">
-                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="8" cy="21" r="1" />
-                    <circle cx="19" cy="21" r="1" />
-                    <path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
-                  </svg>
-                </span>
-              </div>
-              <h3 className="h3">Book</h3>
-              <p className="jn-q">“Great, let’s book it.”</p>
-              <p className="small">They want a price and a booking in one tap.</p>
-              <ul className="jn-list">
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>Booking engines with live pricing</span>
-                </li>
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>Tour, hotel and transfer checkout</span>
-                </li>
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>One-tap WhatsApp booking</span>
-                </li>
-              </ul>
-            </article>
-            <article className="jn" data-r="" data-d="0.24">
-              <div className="jn-top">
-                <span className="jn-n">04</span>
-                <span className="ico sm ">
-                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" />
-                    <circle cx="7" cy="18" r="2" />
-                    <path d="M9 18h5" />
-                    <circle cx="16" cy="18" r="2" />
-                  </svg>
-                </span>
-              </div>
-              <h3 className="h3">Travel</h3>
-              <p className="jn-q">“Our driver is waiting at arrivals.”</p>
-              <p className="small">Every pickup, guide and room has to run on time.</p>
-              <ul className="jn-list">
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>Driver, guide and hotel scheduling</span>
-                </li>
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>AI concierge and call agents</span>
-                </li>
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>Guest apps with every detail</span>
-                </li>
-              </ul>
-            </article>
-            <article className="jn" data-r="" data-d="0.32">
-              <div className="jn-top">
-                <span className="jn-n">05</span>
-                <span className="ico sm cy">
-                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" />
-                  </svg>
-                </span>
-              </div>
-              <h3 className="h3">Share</h3>
-              <p className="jn-q">“Best trip of our lives.”</p>
-              <p className="small">Happy guests leave reviews and come back.</p>
-              <ul className="jn-list">
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>Review requests after every trip</span>
-                </li>
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>Repeat-guest offers</span>
-                </li>
-                <li>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span>Insights on what sells</span>
-                </li>
-              </ul>
-            </article>
+              </li>
+            ))}
+          </ol>
+          <div className="row fix-cta">
+            <Link to="/contact?service=Growth%20%26%20sales#quote" className="btn p">
+              Get a free check <Arrow />
+            </Link>
+            <a className="btn wa-btn" href={CONTACT.whatsappChat("Hi Trex Labs, I'd like a free check of where my business is losing guests.")} target="_blank" rel="noopener noreferrer">
+              <WaIcon size={20} /> Ask on WhatsApp
+            </a>
           </div>
         </div>
         <div className="row jn-for" data-r="">
@@ -1014,7 +948,7 @@ function GlobalReach() {
           </div>
           <div className="stat">
             <div className="n grad"><span data-count="8" data-suf="+">8+</span></div>
-            <p className="small">years in travel tech</p>
+            <p className="small">years in tech</p>
           </div>
           <div className="stat">
             <div className="n grad"><span data-count="300" data-suf="+">300+</span></div>
@@ -1362,6 +1296,8 @@ export default function HomePage() {
       <AiSalon tone="dark" />
       <MarketingWall />
       <SelectedWork />
+      <ProofBand tone="mist" />
+      <OverseasNote tone="mist" />
       <ClientBase tone="light" />
       <Technology tone="dark" />
       <Testimonials tone="light" />

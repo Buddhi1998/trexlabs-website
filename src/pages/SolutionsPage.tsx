@@ -24,7 +24,7 @@ function Intro() {
             <span className="grad">one team.</span>
           </Split>
           <p className="lead" data-r="" data-d=".3" style={{ maxWidth: "640px" }}>
-            More inquiries, more bookings, less admin. Websites, apps, business systems, AI, salon solutions and marketing, designed and built in-house by a team with 8+ years in travel tech.
+            More inquiries, more bookings, less admin. Websites, apps, business systems, AI, salon solutions and marketing, designed and built in-house by a team with 8+ years in tech.
           </p>
           <div className="row" data-r="" data-d=".4" style={{ gap: "14px", flexWrap: "wrap" }}>
             <Link to="/contact#quote" className="btn p">

@@ -97,8 +97,8 @@ export function Results({ tone }: { tone: Tone }) {
               <Link to="/contact#quote" className="btn p">
                 Get a free quote <Arrow />
               </Link>
-              <a className="btn g" href={CONTACT.quickCallUrl} target="_blank" rel="noopener noreferrer">
-                Quick 10-minute call
+              <a className="btn g" href={CONTACT.callHref}>
+                Call {CONTACT.mobile}
               </a>
             </div>
           </div>

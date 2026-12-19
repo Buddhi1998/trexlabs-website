@@ -1,5 +1,5 @@
 /**
- * The Trex Labs team and how it is organised, shown as an org chart on the About page.
+ * The Trex Labs team, shown on the About page grouped by what each team delivers for clients.
  *
  * - `lead: true` puts a person at the top of their department with a "Team head" badge.
  *   To name a head for a department, set `lead: true` on that person (and update `role` if the title changes,
@@ -25,12 +25,15 @@ export const TEAM: Member[] = [
   { name: "Rashida", role: "Sales Executive", group: "Sales", credentials: [] },
 ];
 
-/** The departments, in org-chart order, with what each one does for clients. */
-export const DISCIPLINES: { group: Discipline; title: string; blurb: string; ico: "" | "cy" | "co"; skills: string[] }[] = [
-  { group: "Delivery", title: "Project delivery", blurb: "Your single point of contact, from quote to launch.", ico: "co", skills: ["Written scope", "Weekly updates", "QA & sign-off"] },
-  { group: "Engineering", title: "Software engineering", blurb: "Websites, apps and booking systems that scale.", ico: "", skills: ["React", "Node.js", "Flutter", "React Native", "PostgreSQL", "Cloud"] },
-  { group: "AI", title: "AI & machine learning", blurb: "Assistants and agents that answer and book 24/7.", ico: "cy", skills: ["LLM apps", "AI agents", "Voice AI", "Chatbots"] },
-  { group: "Design", title: "UI/UX design", blurb: "Screens guests understand at a glance.", ico: "", skills: ["User research", "Interface design", "Design systems"] },
-  { group: "Marketing", title: "Digital marketing", blurb: "Campaigns that turn into inquiries and bookings.", ico: "co", skills: ["Meta ads", "SEO", "WhatsApp & email", "Content"] },
-  { group: "Sales", title: "Client care", blurb: "Free quotes, onboarding and after-sales support.", ico: "cy", skills: ["Free quotes", "Onboarding", "Support"] },
+/**
+ * The teams, in the order a client meets them, each named by the result it delivers for the client.
+ * `outcome` is what the client gets; `title` is the experts who deliver it.
+ */
+export const DISCIPLINES: { group: Discipline; outcome: string; title: string; ico: "" | "cy" | "co"; skills: string[] }[] = [
+  { group: "Marketing", outcome: "Get found and get inquiries", title: "SEO & digital marketing experts", ico: "co", skills: ["SEO", "Google & AI search", "Meta ads", "Content"] },
+  { group: "Design", outcome: "Pages guests trust at a glance", title: "UI/UX designers", ico: "", skills: ["User research", "Interface design", "Design systems"] },
+  { group: "Engineering", outcome: "A fast website, app or booking system", title: "Software engineers", ico: "", skills: ["React", "Node.js", "Flutter", "React Native"] },
+  { group: "AI", outcome: "Every guest answered, 24/7", title: "AI & machine learning engineers", ico: "cy", skills: ["AI assistants", "AI agents", "Voice AI", "Automation"] },
+  { group: "Delivery", outcome: "Delivered on time, as agreed in writing", title: "Project managers", ico: "co", skills: ["Written scope", "Weekly updates", "QA & sign-off"] },
+  { group: "Sales", outcome: "One contact before and after launch", title: "Client success", ico: "cy", skills: ["Free quotes", "Onboarding", "After-sales support"] },
 ];

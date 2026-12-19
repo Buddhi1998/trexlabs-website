@@ -17,13 +17,13 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   "/": {
     title: "Trex Labs · Tourism Websites, AI & Tourism OS for Sri Lanka Travel Businesses",
     description:
-      "Trex Labs builds tourism websites, booking systems, AI assistants and Tourism OS for Sri Lankan tour operators, DMCs, hotels and travel agencies — more inquiries, more direct bookings. 8+ years in travel tech, clients in Sri Lanka, the UK, Australia and New Zealand.",
+      "Trex Labs builds tourism websites, booking systems, AI assistants and Tourism OS for Sri Lankan tour operators, DMCs, hotels and travel agencies — more inquiries, more direct bookings. 8+ years in tech, clients in Sri Lanka, the UK, Australia and New Zealand.",
   },
   "/tourism-os": {
     label: "Tourism OS",
     title: "Tourism OS · All-in-one Software for Travel Agencies, Tour Operators & DMCs · Trex Labs",
     description:
-      "Tourism OS puts every guest inquiry from WhatsApp, email, web chat, Facebook and Instagram in one inbox, drafts quotes with AI, builds itineraries in minutes and runs bookings and operations. Book a quick 10-minute demo.",
+      "Tourism OS puts every guest inquiry from WhatsApp, email, web chat, Facebook and Instagram in one inbox, drafts quotes with AI, builds itineraries in minutes and runs bookings and operations. Book a free demo, with no obligation.",
   },
   "/solutions": {
     label: "Solutions",
@@ -39,15 +39,15 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   },
   "/about": {
     label: "About",
-    title: "About Trex Labs · 8+ Years Building for Travel, from Sri Lanka",
+    title: "About Trex Labs · 8+ Years in Technology, from Sri Lanka",
     description:
-      "Trex Labs (Pvt) Ltd (Reg. PV 00336526) is a technology company in Nugegoda, Sri Lanka, building for travel brands since 2018. In-house engineering, AI, design, marketing and delivery teams. Every project ships with a signed warranty certificate.",
+      "Trex Labs (Pvt) Ltd (Reg. PV 00336526) is a technology company in Nugegoda, Sri Lanka, building technology since 2018, with a focus on travel and tourism. In-house engineering, AI, design, marketing and delivery teams. Every project ships with a signed warranty certificate.",
   },
   "/contact": {
     label: "Contact",
     title: "Get a Free Quote · Contact Trex Labs",
     description:
-      "Get a free, no-obligation quote within one working day, or book a quick 10-minute call. WhatsApp +94 77 459 7060 · +94 11 491 7060 · info@trexlabs.net · Nugegoda, Sri Lanka.",
+      "Get a free, no-obligation quote within one working day, or call us for a free, no-obligation chat. WhatsApp +94 77 459 7060 · +94 11 491 7060 · info@trexlabs.net · Nugegoda, Sri Lanka.",
   },
   "/design-system": {
     label: "Design system",
@@ -99,6 +99,7 @@ function orgGraph(): object[] {
         "Search engine optimisation for travel",
         "Growth strategy and sales for tourism businesses",
       ],
+      sameAs: CONTACT.socials.map((x) => x.href),
       makesOffer: SERVICES.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.name, url: s.url } })),
     },
     {

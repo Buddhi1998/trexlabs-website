@@ -1,10 +1,11 @@
 import { GlobeLazy } from "../components/GlobeLazy";
 import { Split } from "../components/Split";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { onPreviewSubmit } from "../lib/previewForm";
+import { checkEmail, checkPhone, sendQuote } from "../lib/quote";
 import { CONTACT } from "../data/company";
 import { WaIcon } from "../components/WhatsAppButton";
+import { VisitOffice, OverseasNote } from "../sections/Trust";
 
 const SERVICES = ["Tourism OS", "Website", "Mobile app", "Business system", "AI", "Salon solution", "Marketing", "Growth & sales"];
 
@@ -24,28 +25,114 @@ function QuoteForm() {
       if (sel) sel.value = "Salon, spa or beauty";
     }
   }, [pre]);
-  /** Sends what's typed so far as a WhatsApp message, for visitors who'd rather chat than wait for email. */
-  const sendOnWhatsApp = () => {
-    const f = form.current;
-    if (!f) return;
-    const d = new FormData(f);
+  type Errs = Partial<Record<"name" | "email" | "phone", string>>;
+  const [errs, setErrs] = useState<Errs>({});
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [sentName, setSentName] = useState("");
+  const [waText, setWaText] = useState("");
+
+  /** Reads the form into labelled lines, used for both the email and the WhatsApp message. */
+  const read = () => {
+    const d = new FormData(form.current!);
     const v = (k: string) => String(d.get(k) ?? "").trim();
-    const services = d.getAll("service").map(String).filter(Boolean);
-    const lines = [
-      "Hi Trex Labs, I'd like a free quote.",
-      v("name") && `Name: ${v("name")}`,
-      v("company") && `Business: ${v("company")}`,
-      v("type") && `Type: ${v("type")}`,
-      v("country") && `Country: ${v("country")}`,
-      services.length > 0 && `Interested in: ${services.join(", ")}`,
-      v("goal") && `Main goal: ${v("goal")}`,
-      v("message") && `About it: ${v("message")}`,
-      v("email") && `Email: ${v("email")}`,
-    ].filter(Boolean);
-    window.open(CONTACT.whatsappChat(lines.join("\n")), "_blank", "noopener,noreferrer");
+    const phone = checkPhone(v("phone"));
+    const fields: Record<string, string> = {
+      Name: v("name"),
+      Email: v("email"),
+      "WhatsApp / phone": phone.ok ? phone.value : v("phone"),
+      Country: v("country"),
+      Business: v("company"),
+      "Business type": v("type"),
+      "Interested in": d.getAll("service").map(String).filter(Boolean).join(", "),
+      "Main goal": v("goal"),
+      "Wants to start": v("timeline"),
+      "About it": v("message"),
+    };
+    return { v, phone, fields };
   };
+
+  /** Checks the fields and shows a clear message under each one that needs fixing. */
+  const validate = (needEmail: boolean) => {
+    const { v, phone } = read();
+    const e: Errs = {};
+    if (!v("name")) e.name = "Please tell us your name.";
+    if (needEmail && !checkEmail(v("email")))
+      e.email = v("email") ? "This email address doesn't look right. Please check it." : "Please add your email so we can send the quote.";
+    else if (!needEmail && v("email") && !checkEmail(v("email"))) e.email = "This email address doesn't look right. Please check it.";
+    if (!phone.ok) e.phone = phone.msg;
+    setErrs(e);
+    const first = (["name", "email", "phone"] as const).find((k) => e[k]);
+    if (first) {
+      const el = form.current?.querySelector<HTMLInputElement>(`[name="${first}"]`);
+      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+    }
+    return !first;
+  };
+
+  const clearErr = (k: keyof Errs) => {
+    if (errs[k]) setErrs((o) => ({ ...o, [k]: undefined }));
+  };
+
+  const waMessage = () => {
+    const { fields } = read();
+    const lines = ["Hi Trex Labs, I'd like a free quote."];
+    for (const [k, val] of Object.entries(fields)) if (val) lines.push(`${k}: ${val}`);
+    return lines.join("\n");
+  };
+
+  /** Sends what's typed as a WhatsApp message, for visitors who'd rather chat than wait for email. */
+  const sendOnWhatsApp = () => {
+    if (!validate(false)) return;
+    window.open(CONTACT.whatsappChat(waMessage()), "_blank", "noopener,noreferrer");
+  };
+
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (status === "sending" || !validate(true)) return;
+    const d = new FormData(form.current!);
+    if (String(d.get("_honey") ?? "")) return; // only spam bots fill this hidden field
+    setStatus("sending");
+    const { fields } = read();
+    setWaText(waMessage());
+    const ok = await sendQuote(fields);
+    setSentName(fields.Name.split(" ")[0]);
+    setStatus(ok ? "sent" : "failed");
+  };
+
+  const err = (k: keyof Errs) =>
+    errs[k] ? (
+      <span className="field-err" id={`${k}-err`} role="alert">
+        {errs[k]}
+      </span>
+    ) : null;
+  const errProps = (k: keyof Errs) => ({
+    "aria-invalid": errs[k] ? true : undefined,
+    "aria-describedby": errs[k] ? `${k}-err` : undefined,
+    onInput: () => clearErr(k),
+  });
+
+  if (status === "sent")
+    return (
+      <div id="quote" className="glass col quote-form quote-done" style={{ borderRadius: "32px", padding: "clamp(26px,4vw,48px)", gap: "18px", scrollMarginTop: "96px" }} role="status">
+        <span className="qd-ico" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </span>
+        <h2 className="h3">Thank you{sentName ? `, ${sentName}` : ""}. Your request is with our team.</h2>
+        <p className="lead" style={{ fontSize: "17px" }}>
+          We'll reply within one working day with a clear scope, price and timeline.
+        </p>
+        <p className="small">Want an answer sooner? Send the same details on WhatsApp.</p>
+        <a className="btn wa-btn" href={CONTACT.whatsappChat(waText)} target="_blank" rel="noopener noreferrer">
+          <WaIcon size={20} /> Continue on WhatsApp
+        </a>
+      </div>
+    );
+
   return (
-    <form ref={form} id="quote" className="glass col quote-form" onSubmit={onPreviewSubmit} style={{ borderRadius: "32px", padding: "clamp(22px,4vw,44px)", gap: "20px", scrollMarginTop: "96px" }} data-r="scale" data-d=".2" aria-label="Get a free quote">
+    <form ref={form} id="quote" className="glass col quote-form" onSubmit={onSubmit} noValidate style={{ borderRadius: "32px", padding: "clamp(22px,4vw,44px)", gap: "20px", scrollMarginTop: "96px" }} data-r="scale" data-d=".2" aria-label="Get a free quote">
       <div className="col" style={{ gap: "8px" }}>
         <span className="tag">Free · no obligation</span>
         <h2 className="h3">Get a free quote</h2>
@@ -54,17 +141,33 @@ function QuoteForm() {
       <div className="grid2" style={{ gap: "16px" }}>
         <div className="field">
           <label htmlFor="n">Your name</label>
-          <input id="n" name="name" autoComplete="name" required />
+          <input id="n" name="name" autoComplete="name" required {...errProps("name")} />
+          {err("name")}
         </div>
         <div className="field">
           <label htmlFor="e">Email</label>
-          <input id="e" name="email" type="email" autoComplete="email" required />
+          <input id="e" name="email" type="email" autoComplete="email" required {...errProps("email")} />
+          {err("email")}
         </div>
       </div>
       <div className="grid2" style={{ gap: "16px" }}>
         <div className="field">
-          <label htmlFor="w">WhatsApp or phone</label>
-          <input id="w" name="phone" type="tel" autoComplete="tel" inputMode="tel" />
+          <label htmlFor="w">WhatsApp or phone number</label>
+          <input
+            id="w"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
+            placeholder="+94 77 123 4567"
+            required
+            {...errProps("phone")}
+            onBlur={(e) => {
+              const c = checkPhone(e.currentTarget.value);
+              if (e.currentTarget.value.trim() && !c.ok) setErrs((o) => ({ ...o, phone: c.msg }));
+            }}
+          />
+          {err("phone") ?? <span className="field-hint">With country code, so we can call or WhatsApp you back.</span>}
         </div>
         <div className="field">
           <label htmlFor="ct">Country</label>
@@ -125,8 +228,9 @@ function QuoteForm() {
         <label htmlFor="m">Tell us a little about it</label>
         <textarea id="m" name="message" placeholder="What you sell, where your guests come from, what’s not working today…" />
       </div>
-      <button className="btn p" type="submit">
-        {"Get my free quote "}
+      <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
+      <button className="btn p" type="submit" disabled={status === "sending"} aria-busy={status === "sending" || undefined}>
+        {status === "sending" ? "Sending… " : "Get my free quote "}
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M5 12h14M12 5l7 7-7 7" />
         </svg>
@@ -135,7 +239,13 @@ function QuoteForm() {
       <button className="btn wa-btn" type="button" onClick={sendOnWhatsApp}>
         <WaIcon size={20} /> Send this on WhatsApp
       </button>
-      <p className="small form-note" aria-live="polite">Design preview: this form isn’t connected yet.</p>
+      <p className={"small form-note" + (status === "failed" ? " bad" : "")} aria-live="polite">
+        {status === "failed"
+          ? "Sorry, we couldn’t send this by email just now. Please tap “Send this on WhatsApp” above, or email info@trexlabs.net. Nothing you typed was lost."
+          : Object.values(errs).some(Boolean)
+            ? "Please fix the highlighted fields."
+            : "We reply within one working day. Your details are only used to answer you."}
+      </p>
     </form>
   );
 }
@@ -160,15 +270,15 @@ function ContactIntro() {
           <a className="btn p mob-only" href="#quote" data-r="" data-d=".32" style={{ alignSelf: "flex-start" }} onClick={(e) => { e.preventDefault(); document.getElementById("quote")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
             Get a free quote ↓
           </a>
-          <a className="qcall" href={CONTACT.quickCallUrl} target="_blank" rel="noopener noreferrer" data-r="" data-d=".35">
+          <a className="qcall" href={CONTACT.callHref} data-r="" data-d=".35">
             <span className="qcall-ico" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />
               </svg>
             </span>
             <span className="col" style={{ gap: "3px" }}>
-              <b>Prefer to talk? Book a quick 10‑minute call</b>
-              <span className="small">No long meetings. Tap to pick a time on WhatsApp.</span>
+              <b>Prefer to talk? Call {CONTACT.mobile}</b>
+              <span className="small">A free chat with no obligation. Tap to call now.</span>
             </span>
           </a>
           <div className="col" style={{ gap: "14px" }} data-r="" data-d=".4">
@@ -251,6 +361,8 @@ export default function ContactPage() {
   return (
     <>
       <ContactIntro />
+      <VisitOffice tone="light" />
+      <OverseasNote tone="light" />
       <ContactGlobe />
     </>
   );

@@ -207,6 +207,16 @@ export function useSiteMotion(root: React.RefObject<HTMLElement | null>, key: st
           /* unknown zone: keep the printed time */
         }
       });
+    // "GMT+5:30" style labels next to clocks; they follow daylight saving in the UK, Australia and New Zealand.
+    $$<HTMLElement>("[data-tzoff]").forEach((n) => {
+      try {
+        const p = new Intl.DateTimeFormat("en-GB", { timeZone: n.dataset.tzoff, timeZoneName: "shortOffset" }).formatToParts(new Date());
+        const off = p.find((x) => x.type === "timeZoneName")?.value;
+        if (off) n.textContent = off === "GMT" ? "GMT+0" : off;
+      } catch {
+        /* keep the printed label */
+      }
+    });
     clk();
     const ci = setInterval(clk, 20000);
     cleanups.push(() => clearInterval(ci));

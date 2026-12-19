@@ -16,7 +16,7 @@ export function WarrantyCertificate({ compact = false }: { compact?: boolean }) 
         <span className="cert-t">Warranty</span>
         <p className="cert-p">
           This certifies that the work below was delivered by Trex Labs (Pvt) Ltd and is covered by our written
-          warranty for bug fixes, security updates and support, as agreed with the client.
+          warranty for bug fixes, security updates and support, as set out in the signed project agreement. It is a legally binding commitment, not a courtesy note.
         </p>
         <dl className="cert-dl">
           <div>
@@ -30,6 +30,10 @@ export function WarrantyCertificate({ compact = false }: { compact?: boolean }) 
           <div>
             <dt>Issued</dt>
             <dd>At handover</dd>
+          </div>
+          <div>
+            <dt>Issued by</dt>
+            <dd>Registered company, Companies Act No. 7 of 2007</dd>
           </div>
         </dl>
         <div className="cert-foot">
@@ -47,7 +51,7 @@ export function WarrantyCertificate({ compact = false }: { compact?: boolean }) 
           </span>
         </div>
       </div>
-      <figcaption className="cert-cap">Every project ships with a signed warranty certificate.</figcaption>
+      <figcaption className="cert-cap">Not just a piece of paper: a legally binding, signed commitment from a registered company, backed by your project agreement.</figcaption>
     </figure>
   );
 }

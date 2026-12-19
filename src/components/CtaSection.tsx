@@ -29,9 +29,9 @@ export function CtaSection({ title = "Let’s take your travel brand " }: { titl
           <a className="btn wa-btn" href={CONTACT.whatsappChat()} target="_blank" rel="noopener noreferrer">
             <WaIcon size={20} /> Chat on WhatsApp
           </a>
-          <a className="btn g" href={CONTACT.quickCallUrl} target="_blank" rel="noopener noreferrer">Quick 10-minute call</a>
+          <a className="btn g" href={CONTACT.callHref}>Call {CONTACT.mobile}</a>
         </div>
-        <span className="small cta-yrs" data-r="" data-d=".35">8+ years in travel tech · 300+ clients · 4 countries</span>
+        <span className="small cta-yrs" data-r="" data-d=".35">8+ years in tech · 300+ clients · 4 countries</span>
       </div>
       <div style={{ position: "relative", height: "clamp(260px,34vw,460px)", marginTop: "40px" }}>
         <div className="globe-wrap" style={{ position: "absolute", left: "50%", top: 0, width: "min(1100px,130vw)", maxWidth: "none", transform: "translateX(-50%)" }} data-r="scale">

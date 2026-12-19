@@ -4,6 +4,7 @@ import { asset } from "../lib/asset";
 import { Split } from "../components/Split";
 import { CtaSection } from "../components/CtaSection";
 import { ClientLogos } from "../sections/ClientLogos";
+import { WaIcon } from "../components/WhatsAppButton";
 
 
 function Hero() {
@@ -1278,7 +1279,7 @@ function DemoForm() {
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A56DB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
-                Quick 10-minute call, no long meetings
+                A short call, no long meetings
               </span>
               <span className="row" style={{ gap: "12px", alignItems: "center" }}>
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A56DB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1295,13 +1296,16 @@ function DemoForm() {
             </div>
           </div>
           <div className="card col" style={{ padding: "40px", gap: "18px" }} data-r="scale">
-            <h3 className="h3">Book a quick 10-minute call</h3>
-            <p className="small">Tap below, pick a time on WhatsApp, and we’ll show you Tourism OS live. Prefer email or a written quote? That works too.</p>
-            <a className="btn p" href={CONTACT.quickCallUrl} target="_blank" rel="noopener noreferrer">
-              {"Book a 10-minute call "}
+            <h3 className="h3">See Tourism OS live</h3>
+            <p className="small">Call us and we’ll set a time that suits you, or book on WhatsApp. Prefer email or a written quote? That works too.</p>
+            <a className="btn p" href={CONTACT.callHref}>
+              {`Call ${CONTACT.mobile} `}
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
+            </a>
+            <a className="btn wa-btn" href={CONTACT.whatsappChat("Hi Trex Labs, I'd like to book a Tourism OS demo. A good time for me is: ")} target="_blank" rel="noopener noreferrer">
+              <WaIcon size={20} /> Book a demo on WhatsApp
             </a>
             <a className="btn g" href="mailto:info@trexlabs.net">info@trexlabs.net</a>
             <Link to="/contact?service=Tourism%20OS#quote" className="btn g">Get a Tourism OS quote</Link>

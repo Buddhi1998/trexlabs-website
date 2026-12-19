@@ -6,6 +6,7 @@ import { Testimonials } from "../components/Testimonials";
 import { VideoReviews } from "../components/VideoReviews";
 import { CtaSection } from "../components/CtaSection";
 import { ClientWall } from "../sections/ClientLogos";
+import { OverseasNote } from "../sections/Trust";
 
 
 function Intro() {
@@ -29,7 +30,7 @@ function Intro() {
               <span className="d grad" style={{ fontSize: "48px", letterSpacing: "-.04em" }}>
                 <span data-count="8" data-suf="+">8+</span>
               </span>
-              <span className="small">years in travel tech</span>
+              <span className="small">years in tech</span>
             </div>
             <div className="col" style={{ gap: "4px" }}>
               <span className="d grad" style={{ fontSize: "48px", letterSpacing: "-.04em" }}>
@@ -345,6 +346,7 @@ export default function WorkPage() {
       <Intro />
       <ProjectGrid />
       <ClientWall />
+      <OverseasNote tone="mist" />
       <MarketingWall />
       <Testimonials tone="mist" />
       <VideoReviews tone="mist" />

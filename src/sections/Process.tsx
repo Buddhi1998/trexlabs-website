@@ -5,15 +5,15 @@ import { WarrantyCertificate } from "../components/WarrantyCertificate";
 import type { Tone } from "../lib/types";
 
 const STEPS = [
-  { t: "Discover", d: "A quick call to learn your business, guests and goals." },
-  { t: "Plan & quote", d: "A clear scope, price and launch date, in writing." },
-  { t: "Design", d: "Clear flows and screens your guests love." },
-  { t: "Build", d: "Clean, tested code on modern cloud." },
+  { t: "Free first chat", d: "We learn your business, guests and goals. No cost, no obligation to buy." },
+  { t: "Written proposal", d: "Scope, price and launch date on paper. Yours to keep, whether you go ahead or not." },
+  { t: "Signed agreement", d: "Only if you decide to go ahead. Everything we promised, signed by both sides." },
+  { t: "Design & build", d: "Screens your guests love and tested code, with weekly updates." },
   { t: "Launch", d: "A smooth go-live with training for your team." },
-  { t: "Warranty & support", d: "A signed warranty certificate and a dedicated team." },
+  { t: "Warranty & support", d: "A signed warranty certificate from a registered company, and a dedicated team." },
 ];
 
-/** "How we work": six steps from first call to warranty, with a sample warranty certificate. */
+/** "How we work": six steps from a free first chat to a signed warranty, with a sample warranty certificate. */
 export function Process({ tone }: { tone: Tone }) {
   return (
     <section className={`${tone} sect`} id="process">
@@ -21,9 +21,9 @@ export function Process({ tone }: { tone: Tone }) {
         <div className="split2" style={{ alignItems: "end", gap: "40px" }}>
           <div className="col" style={{ gap: "22px", maxWidth: "640px" }}>
             <span className="eyebrow" data-r="">How we work</span>
-            <Split as="h2" className="h2">From a quick call to a signed warranty.</Split>
+            <Split as="h2" className="h2">Every promise, in writing.</Split>
             <p className="lead" data-r="" data-d=".15">
-              No surprises. You know the scope, the price and the launch date before we start, and you get a written warranty when we hand over.
+              Talking to us costs nothing and commits you to nothing. When you decide to go ahead, every promise is written down and signed, so you always have proof of what we agreed: the scope, the price, the launch date and the warranty.
             </p>
           </div>
           <div className="row" style={{ gap: "12px", flexWrap: "wrap" }} data-r="">

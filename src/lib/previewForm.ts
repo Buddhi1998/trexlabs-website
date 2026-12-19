@@ -1,3 +1,4 @@
+// No longer used: the quote form now sends through src/lib/quote.ts. Safe to delete.
 import type { FormEvent } from "react";
 
 /**

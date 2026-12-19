@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { Arrow } from "../components/Icon";
 import { asset } from "../lib/asset";
 import { TEAM, DISCIPLINES } from "../data/team";
 import { CONTACT } from "../data/company";
@@ -21,9 +23,9 @@ function Intro() {
       <div className="wrap hero-grid">
         <div className="col" style={{ gap: "24px", position: "relative", zIndex: "2" }}>
           <span className="eyebrow" data-r="">About Trex Labs</span>
-          <Split as="h1" className="h1">{"Eight years of building digital for "}<span className="grad">travel.</span></Split>
+          <Split as="h1" className="h1">{"Eight years of building "}<span className="grad">technology.</span></Split>
           <p className="lead" data-r="" data-d=".3">
-            A Sri Lankan technology company making AI, websites, apps and systems for travel brands at home and around the world.
+            A Sri Lankan technology company making AI, websites, apps and business systems, with a special focus on travel and tourism brands at home and around the world.
           </p>
         </div>
         <div className="col" style={{ alignItems: "center", position: "relative" }} data-r="scale" data-d=".2">
@@ -153,29 +155,30 @@ function WhereWeWork() {
                   <span className="small">Headquarters · Nugegoda</span>
                 </span>
               </span>
-              <span className="tm" data-tz="Asia/Colombo">11:13</span>
+              <span className="tm-box"><span className="tm" data-tz="Asia/Colombo">11:13</span><span className="tz-off" data-tzoff="Asia/Colombo">GMT+5:30</span></span>
             </button>
             <button className="mk" data-fly="" data-lat="51.5" data-lon="-0.12" data-key="uk">
               <span className="row" style={{ gap: "14px", alignItems: "center" }}>
                 <span className="flag">UK</span>
                 <span className="col"><span className="nm">United Kingdom</span><span className="small">Clients</span></span>
               </span>
-              <span className="tm" data-tz="Europe/London">05:43</span>
+              <span className="tm-box"><span className="tm" data-tz="Europe/London">05:43</span><span className="tz-off" data-tzoff="Europe/London">GMT+0</span></span>
             </button>
             <button className="mk" data-fly="" data-lat="-33.87" data-lon="151.2" data-key="au">
               <span className="row" style={{ gap: "14px", alignItems: "center" }}>
                 <span className="flag">AU</span>
                 <span className="col"><span className="nm">Australia</span><span className="small">Clients</span></span>
               </span>
-              <span className="tm" data-tz="Australia/Sydney">16:43</span>
+              <span className="tm-box"><span className="tm" data-tz="Australia/Sydney">16:43</span><span className="tz-off" data-tzoff="Australia/Sydney">GMT+11</span></span>
             </button>
             <button className="mk" data-fly="" data-lat="-36.85" data-lon="174.76" data-key="nz">
               <span className="row" style={{ gap: "14px", alignItems: "center" }}>
                 <span className="flag">NZ</span>
                 <span className="col"><span className="nm">New Zealand</span><span className="small">Clients</span></span>
               </span>
-              <span className="tm" data-tz="Pacific/Auckland">18:43</span>
+              <span className="tm-box"><span className="tm" data-tz="Pacific/Auckland">18:43</span><span className="tz-off" data-tzoff="Pacific/Auckland">GMT+13</span></span>
             </button>
+            <p className="small tz-note">Live local times. Sri Lanka is on GMT+5:30, so our clock is half an hour off from the others.</p>
           </div>
         </div>
         <div className="globe-wrap" data-r="scale">
@@ -212,7 +215,7 @@ function Values() {
                 <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
               </svg>
             </div>
-            <h3 className="h3" style={{ marginTop: "8px" }}>Customer service first</h3>
+            <h3 className="h3" style={{ marginTop: "8px" }}>Clients first</h3>
             <p className="small">Honest communication and fast answers.</p>
           </div>
           <div className="cell c3 spot" data-r="" data-d="0.0" style={{ minHeight: "200px" }}>
@@ -247,6 +250,7 @@ function Dept({ d, i }: { d: (typeof DISCIPLINES)[number]; i: number }) {
   return (
     <div className="tdep" data-r="" data-d={((i % 3) * 0.06).toFixed(2)}>
       <div className="tdep-h">
+        <span className="tdep-o">{d.outcome}</span>
         <h3 className="h4">{d.title}</h3>
         <span className="small">{d.skills.slice(0, 4).join(" · ")}</span>
       </div>
@@ -274,9 +278,9 @@ function Team() {
         <div className="split2" style={{ alignItems: "end", gap: "40px" }}>
           <div className="col" style={{ gap: "22px", maxWidth: "640px" }}>
             <span className="eyebrow" data-r="">Our team</span>
-            <Split as="h2" className="h2">A qualified team, all in-house.</Split>
+            <Split as="h2" className="h2">An expert for every result you need.</Split>
             <p className="lead" data-r="" data-d=".15">
-              Specialists in engineering, AI, design, marketing and delivery, with 8+ years building for travel. Your project is designed, built and supported by our own people, never passed on.
+              Each team owns one result for you, from being found online to answering every guest and delivering on time. All in-house, with 8+ years in technology, so your project is never passed on.
             </p>
           </div>
           <div className="proof" data-r="">
@@ -286,7 +290,7 @@ function Team() {
             </div>
             <div>
               <span className="d grad">8+</span>
-              <span className="small">years in travel tech</span>
+              <span className="small">years in tech</span>
             </div>
             <div>
               <span className="d grad">{DISCIPLINES.length}</span>
@@ -311,6 +315,15 @@ function Team() {
 function Office() {
   return (
     <section className="light" style={{ paddingBottom: "clamp(96px,12vw,180px)" }}>
+      <div className="wrap row office-head" data-r="">
+        <div className="col" style={{ gap: "8px" }}>
+          <span className="eyebrow">Our office</span>
+          <h2 className="h3">Trex Labs (Pvt) Ltd, Nugegoda, Sri Lanka. Visits by appointment.</h2>
+        </div>
+        <Link to="/contact#visit" className="btn p">
+          Book a visit <Arrow />
+        </Link>
+      </div>
       <div className="wrap grid2">
         <img src={asset("office-1.webp")} alt="Trex Labs office" loading="lazy" style={{ borderRadius: "28px", aspectRatio: "4/3", objectFit: "cover" }} data-r="" />
         <img src={asset("office-2.webp")} alt="Trex Labs office workspace" loading="lazy" style={{ borderRadius: "28px", aspectRatio: "4/3", objectFit: "cover" }} data-r="" data-d=".1" />

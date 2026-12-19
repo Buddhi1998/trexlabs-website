@@ -8,13 +8,18 @@ export const CONTACT = {
   whatsappUrl: "https://wa.me/94774597060",
   office: "Nugegoda, Sri Lanka",
   regNo: "PV 00336526",
-  /** Opens WhatsApp with a ready message asking for the quick 10-minute call. */
-  quickCallUrl:
-    "https://wa.me/94774597060?text=" +
-    encodeURIComponent("Hi Trex Labs, I'd like to book a quick 10-minute call about my business."),
+  /** Rings Trex Labs straight away (a real phone call, not WhatsApp). */
+  callHref: "tel:+94774597060",
   /** WhatsApp chat with a ready first message (pass your own text to change it). */
   whatsappChat: (msg = "Hi Trex Labs, I found you on your website and I'd like to talk about my business.") =>
     "https://wa.me/94774597060?text=" + encodeURIComponent(msg),
+  /** Official social profiles (from the company profile). */
+  socials: [
+    { name: "LinkedIn", href: "https://www.linkedin.com/company/trex-labs" },
+    { name: "Instagram", href: "https://www.instagram.com/trex_labs" },
+    { name: "TikTok", href: "https://www.tiktok.com/@trex_labs" },
+    { name: "X", href: "https://x.com/TrexLabs" },
+  ],
   /** Year Trex Labs started; the "8+ years" figures on the site come from this. */
   since: 2018,
 };

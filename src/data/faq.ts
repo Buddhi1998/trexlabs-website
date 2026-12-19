@@ -28,15 +28,15 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: "How do we get started with Trex Labs?",
-    a: "Ask for a free quote on the contact page, or book a quick 10-minute call on WhatsApp at +94 77 459 7060. You can also email info@trexlabs.net. We learn how your business works, agree the scope, price and launch date in writing, and start building.",
+    a: "Ask for a free quote on the contact page, call or WhatsApp us on +94 77 459 7060. The first chat is free and you are never obliged to buy. You can also email info@trexlabs.net. We learn how your business works, agree the scope, price and launch date in writing, and start building.",
   },
   {
     q: "How much does Tourism OS cost?",
-    a: "Pricing depends on the modules you need and the size of your team, so every quote is tailored. Ask for a free quote or book a quick 10-minute call and we will show you what fits your business — there is no obligation.",
+    a: "Pricing depends on the modules you need and the size of your team, so every quote is tailored. Ask for a free quote or give us a call and we will show you what fits your business — there is no obligation.",
   },
   {
     q: "Do you give a warranty?",
-    a: "Yes. Every website, app and system we deliver comes with a signed warranty certificate at handover. It states what is covered — bug fixes, security updates and support — and for how long, as agreed with you before we start.",
+    a: "Yes. Every website, app and system we deliver comes with a signed warranty certificate at handover. It states what is covered — bug fixes, security updates and support — and for how long, as agreed with you before we start. It is part of your signed project agreement, so it is a legally binding commitment from Trex Labs (Pvt) Ltd, a company registered in Sri Lanka.",
   },
   {
     q: "Do you build booking solutions for salons and spas?",

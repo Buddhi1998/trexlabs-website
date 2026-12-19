@@ -6,6 +6,8 @@ import { applyRouteSeo } from "../lib/seo";
 import { CONTACT, NAV } from "../data/company";
 import { Assistant } from "./Assistant";
 import { WhatsAppButton, WaIcon } from "./WhatsAppButton";
+import { SiInstagram, SiTiktok, SiX } from "react-icons/si";
+import { FaLinkedin as SiLinkedin } from "react-icons/fa";
 import { applySectionTones, initialTheme, saveTheme, savedTheme, type Theme } from "../lib/theme";
 
 function ThemeButton({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
@@ -89,7 +91,7 @@ function Nav({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
           <WaIcon size={20} /> Chat on WhatsApp
         </a>
         <Link to="/tourism-os#demo" className="btn g" style={{ marginTop: 10, width: "100%" }}>Book a Tourism OS demo</Link>
-        <a href={CONTACT.quickCallUrl} target="_blank" rel="noopener noreferrer" className="btn g" style={{ marginTop: 10, width: "100%" }}>Quick 10-minute call</a>
+        <a href={CONTACT.callHref} className="btn g" style={{ marginTop: 10, width: "100%" }}>Call {CONTACT.mobile}</a>
       </div>
     </>
   );
@@ -134,13 +136,20 @@ function Footer() {
               <WaIcon size={16} /> WhatsApp {CONTACT.mobile}
             </a>
             <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-            <span className="small">{CONTACT.office}</span>
+            <Link to="/contact#visit" className="small">{CONTACT.office} · visits by appointment</Link>
+            <div className="socials" aria-label="Trex Labs on social media">
+              {CONTACT.socials.map((s) => (
+                <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer me" aria-label={`Trex Labs on ${s.name}`} title={s.name}>
+                  {s.name === "LinkedIn" ? <SiLinkedin size={16} /> : s.name === "Instagram" ? <SiInstagram size={16} /> : s.name === "TikTok" ? <SiTiktok size={16} /> : <SiX size={15} />}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
         <div className="bigword" aria-hidden="true">Trex Labs</div>
         <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "12px", marginTop: "28px" }}>
           <span className="small">© 2026 Trex Labs (Pvt) Ltd · Reg. {CONTACT.regNo}</span>
-          <span className="small">8+ years in travel tech · Built in Sri Lanka, for travel everywhere.</span>
+          <span className="small">8+ years in tech · Built in Sri Lanka, for travel everywhere.</span>
         </div>
       </div>
     </footer>

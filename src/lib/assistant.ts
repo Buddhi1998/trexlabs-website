@@ -18,7 +18,7 @@ const YEARS = new Date().getFullYear() - CONTACT.since;
 const wa = (msg: string) => `${CONTACT.whatsappUrl}?text=${encodeURIComponent(msg)}`;
 
 const QUOTE: Action = { label: "Get a free quote", to: "/contact#quote" };
-const CALL: Action = { label: "10-minute call", href: CONTACT.quickCallUrl };
+const CALL: Action = { label: "Call us", href: CONTACT.callHref };
 
 type Intent = { keys: RegExp; reply: () => Reply };
 
@@ -89,7 +89,7 @@ const INTENTS: Intent[] = [
   {
     keys: /(warrant|guarantee|support|maintenance|bug|after.?sales|fix)/,
     reply: () => ({
-      text: "Every project comes with a signed warranty certificate at handover, covering bug fixes, security updates and support as agreed with you. Scope, price and launch date are confirmed in writing before we start.",
+      text: "Every project comes with a signed warranty certificate at handover, covering bug fixes, security updates and support as agreed with you. It is part of your signed project agreement, so it is a legally binding commitment from a registered company. Scope, price and launch date are confirmed in writing before we start, and the first chat never obliges you to buy.",
       actions: [{ label: "How we work", to: "/about#process" }, QUOTE],
     }),
   },
@@ -117,7 +117,7 @@ const INTENTS: Intent[] = [
   {
     keys: /(contact|call|phone|whats ?app|email|talk|human|person|someone|agent|speak)/,
     reply: () => ({
-      text: `Happy to connect you with the team. WhatsApp ${CONTACT.mobile}, call ${CONTACT.phone} or email ${CONTACT.email}. Or book a quick 10-minute call.`,
+      text: `Happy to connect you with the team. WhatsApp ${CONTACT.mobile}, call ${CONTACT.phone} or email ${CONTACT.email}. Or ask for a free quote, with no obligation.`,
       actions: [CALL, { label: "Email us", href: `mailto:${CONTACT.email}` }],
     }),
   },

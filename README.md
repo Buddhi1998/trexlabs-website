@@ -45,7 +45,9 @@ No server setup at all? Run `npm run build:static` instead. It uses `#/work` sty
 | Video reviews (YouTube Shorts links) | `src/data/videoReviews.ts` — paste a Shorts link and the section appears |
 | Team names, roles and qualifications | `src/data/team.ts` — add real degrees/certificates to `credentials` |
 | Site assistant answers ("Ask Trex AI") | `src/lib/assistant.ts` |
-| Quick-call WhatsApp message, founding year | `src/data/company.ts` (`quickCallUrl`, `since`) |
+| Phone-call link, WhatsApp messages, social profiles, founding year | `src/data/company.ts` (`callHref`, `whatsappChat`, `socials`, `since`) |
+| Office map / directions address | `src/sections/Trust.tsx` (`MAP_Q`) |
+| Team groups (by what clients get) | `src/data/team.ts` |
 | Globe markets (cities and coordinates) | `src/data/markets.ts` |
 | Page content | `src/pages/*.tsx`, one file per page, one function per section |
 | Sections used on more than one page: travel platforms, technology, client base | `src/sections/*.tsx` |
@@ -77,7 +79,7 @@ The moon and sun button in the menu switches modes. The site starts in the visit
 - **Site assistant:** works out of the box with built-in answers. To connect a real AI model, set `VITE_ASSISTANT_URL` in `.env` to your own endpoint (it receives `POST { message, history }` and returns `{ reply }`). Keep API keys on that server.
 - **YouTube is allowed** in the security headers (`vercel.json`, `public/.htaccess`) so the Shorts can play. If you host elsewhere, allow `frame-src https://www.youtube-nocookie.com` and `img-src https://i.ytimg.com`.
 
-- **The forms are not connected yet.** The contact form only shows a note. Connect it in `src/lib/previewForm.ts` to your email service or API (for example Formspree, Netlify Forms, or your own endpoint).
+- **Quote form delivery.** Requests are emailed to info@trexlabs.net through FormSubmit (no account needed). The first request ever sent triggers a one-time "Activate form" email to info@trexlabs.net: click it once and every request after that arrives. To use another service, set `VITE_FORM_ENDPOINT` in `.env` (see `src/lib/quote.ts`). Phone numbers are checked before sending, and visitors can also send the same details on WhatsApp.
 
 ## Project layout
 
