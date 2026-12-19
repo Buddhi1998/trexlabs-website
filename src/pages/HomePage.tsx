@@ -61,7 +61,7 @@ function Hero() {
               </span>
             </div>
             <div className="col" style={{ gap: "4px" }}>
-              <span className="d" style={{ fontSize: "30px", letterSpacing: "-.04em" }}>300+</span>
+              <span className="d" style={{ fontSize: "30px", letterSpacing: "-.04em" }}>287+</span>
               <span className="small">happy clients</span>
             </div>
             <div className="col" style={{ gap: "4px" }}>
@@ -71,14 +71,11 @@ function Hero() {
           </div>
         </div>
         <div className="globe-wrap" data-r="scale" data-d=".2">
-          <GlobeLazy config={{ lat: 14, lon: 92, spin: 0.08, labels: "all" }} label="Rotating globe showing Trex Labs in Sri Lanka connected to clients in the United Kingdom, Australia and New Zealand. Drag to turn it." />
-          <div className="float glass island" style={{ left: "-4%", top: "16%", animationDelay: "0s" }} aria-hidden="true">
+          <GlobeLazy config={{ lat: 14, lon: 70, spin: 0.07, labels: "all", sway: [10, 150] }} label="Rotating globe showing Trex Labs in Sri Lanka connected to clients in the United Kingdom, Australia and New Zealand. Drag to turn it." />
+          <div className="float glass island hf hf-1" aria-hidden="true">
             <div className="row" style={{ gap: "12px", alignItems: "center" }}>
-              <span className="wa" style={{ background: "#25D366" }}>
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9z" />
-                  <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
-                </svg>
+              <span className="hf-ico" style={{ background: "#25D366" }}>
+                <WaIcon size={17} />
               </span>
               <div>
                 <div className="t">New inquiry from London</div>
@@ -86,9 +83,9 @@ function Hero() {
               </div>
             </div>
           </div>
-          <div className="float glass island" style={{ right: "-2%", top: "42%", animationDelay: "1.4s" }} aria-hidden="true">
+          <div className="float glass island hf hf-2" aria-hidden="true">
             <div className="row" style={{ gap: "12px", alignItems: "center" }}>
-              <span className="wa" style={{ background: "linear-gradient(135deg,#1A56DB,#12E2F0)" }}>
+              <span className="hf-ico" style={{ background: "linear-gradient(135deg,#1A56DB,#12E2F0)" }}>
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
                   <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
@@ -100,9 +97,9 @@ function Hero() {
               </div>
             </div>
           </div>
-          <div className="float glass island" style={{ left: "6%", bottom: "12%", animationDelay: "2.6s" }} aria-hidden="true">
+          <div className="float glass island hf hf-3" aria-hidden="true">
             <div className="row" style={{ gap: "12px", alignItems: "center" }}>
-              <span className="wa" style={{ background: "#FF6B4A" }}>
+              <span className="hf-ico" style={{ background: "#FF6B4A" }}>
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
@@ -137,44 +134,49 @@ function Manifesto() {
 
 const LOSS = [
   {
+    t: "Hear",
+    q: "“A friend says: visit Sri Lanka!”",
+    lose: "You’re not on their feed",
+    tag: "Marketing",
+    fix: "Social campaigns and reels",
+    ico: "",
+    d: "M3 11l18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6",
+  },
+  {
     t: "Search",
     q: "“Best tours in Sri Lanka?”",
-    lose: "You don’t show up on Google, Instagram or AI search, so they never hear of you.",
-    fix: ["SEO experts get you ranked on Google and AI search", "Social campaigns, posters and reels", "Destination pages that rank"],
-    ico: "",
+    lose: "Not on Google or AI search",
+    tag: "SEO",
+    fix: "Ranked on Google and ChatGPT",
+    ico: "cy",
     d: "M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z",
   },
   {
     t: "Compare",
     q: "“Which one can we trust?”",
-    lose: "An old, slow site on their phone, with no prices or reviews, so they move on.",
-    fix: ["A fast, modern website made for phones", "Clear packages, prices and guest reviews", "Designs that build trust at a glance"],
-    ico: "cy",
+    lose: "Slow, outdated website",
+    tag: "Website",
+    fix: "A fast site that builds trust",
+    ico: "co",
     d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",
   },
   {
     t: "Ask",
-    q: "“Can you plan 10 days for us?”",
-    lose: "They message three companies. The one that answers first usually wins.",
-    fix: ["An AI assistant that replies in seconds, 24/7", "WhatsApp, email and web chat in one inbox", "Instant quotes from an itinerary builder"],
-    ico: "co",
+    q: "“Can you plan 10 days?”",
+    lose: "You reply a day later",
+    tag: "AI",
+    fix: "AI replies in seconds, 24/7",
+    ico: "",
     d: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
   },
   {
     t: "Book",
     q: "“Great, let’s book it.”",
-    lose: "Too many steps, or the booking goes through a third-party site that takes a commission.",
-    fix: ["Direct booking with live pricing", "One-tap WhatsApp booking", "No commission on your own website"],
-    ico: "",
-    d: "M8 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM19 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6",
-  },
-  {
-    t: "Return",
-    q: "“Best trip of our lives.”",
-    lose: "No follow-up after the trip, so no review, no referral and no repeat booking.",
-    fix: ["Review requests after every trip", "Repeat-guest and referral offers", "Reports on what sells"],
+    lose: "Too many steps to book",
+    tag: "Booking",
+    fix: "One-tap direct booking",
     ico: "cy",
-    d: "m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z",
+    d: "M8 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM19 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6",
   },
 ];
 
@@ -193,7 +195,7 @@ function GuestJourney() {
             <span className="eyebrow" data-r="">Why you’re missing guests</span>
             <Split as="h2" className="h2">Think like a traveller. Would they find you?</Split>
             <p className="lead" data-r="" data-d=".15">
-              A friend says “you must see Sri Lanka”, so they search for a tour. If your company doesn’t show up, looks out of date or replies a day later, they book with a competitor who did better. Here is where it happens, and what we do about it.
+              They hear, search, compare, ask and book. Miss one step and a competitor gets the booking.
             </p>
           </div>
         </div>
@@ -219,25 +221,24 @@ function GuestJourney() {
                 </div>
                 <h3 className="h3">{st.t}</h3>
                 <p className="jn-q">{st.q}</p>
-                <p className="jn-loss">
-                  <b>Where you lose them</b>
-                  {st.lose}
+                <p className="jn-x">
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                  <span>{st.lose}</span>
                 </p>
-                <span className="jn-fixk">What we do</span>
-                <ul className="jn-list">
-                  {st.fix.map((f) => (
-                    <li key={f}>
-                      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#12E2F0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
+                <p className="jn-ok">
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span><b>{st.tag}</b>{st.fix}</span>
+                </p>
               </article>
             ))}
           </div>
         </div>
+        <p className="jn-sum" data-r="">
+          <span className="jn-sum-x">Miss a step</span>
+          <Arrow size={16} />
+          <span>they book with a competitor.</span>
+          <b>We close every step, from marketing to AI.</b>
+        </p>
         <div className="fix-steps" data-r="">
           <div className="fix-head">
             <span className="eyebrow">Our procedure</span>
@@ -951,7 +952,7 @@ function GlobalReach() {
             <p className="small">years in tech</p>
           </div>
           <div className="stat">
-            <div className="n grad"><span data-count="300" data-suf="+">300+</span></div>
+            <div className="n grad"><span data-count="287" data-suf="+">287+</span></div>
             <p className="small">happy clients</p>
           </div>
         </div>

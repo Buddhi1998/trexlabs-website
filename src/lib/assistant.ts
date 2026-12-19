@@ -96,14 +96,14 @@ const INTENTS: Intent[] = [
   {
     keys: /(experience|years|how long have|since when|qualif|certif|your team|the team|who are you|expert|trust|legit|registered|reliable)/,
     reply: () => ({
-      text: `Trex Labs has been building for travel brands since ${CONTACT.since}, that’s ${YEARS}+ years. Our in-house specialists cover engineering, AI, design, marketing and delivery, and we’re a registered company in Sri Lanka (${CONTACT.regNo}) with 300+ clients in 4 countries.`,
+      text: `Trex Labs has been building for travel brands since ${CONTACT.since}, that’s ${YEARS}+ years. Our in-house specialists cover engineering, AI, design, marketing and delivery, and we’re a registered company in Sri Lanka (${CONTACT.regNo}) with 287+ clients in 4 countries.`,
       actions: [{ label: "Meet the team", to: "/about#team" }, { label: "Client reviews", to: "/#reviews" }],
     }),
   },
   {
     keys: /\b(reviews?|testimonials?|clients?|customers?|portfolio|examples?|case stud\w*|your work|past work|projects?)\b/,
     reply: () => ({
-      text: "We work with 300+ clients, including Ceylon Loop, Fast Track Travels, HeyDay Tours, Ayurveda Seth Arana, Salon Manali and FixNow in New Zealand. You can read and watch their reviews, and see the work itself.",
+      text: "We work with 287+ clients, including Ceylon Loop, Fast Track Travels, HeyDay Tours, Ayurveda Seth Arana, Salon Manali and FixNow in New Zealand. You can read and watch their reviews, and see the work itself.",
       actions: [{ label: "See our work", to: "/work" }, { label: "Read reviews", to: "/#reviews" }],
     }),
   },

@@ -34,7 +34,7 @@ function Intro() {
             </div>
             <div className="col" style={{ gap: "4px" }}>
               <span className="d grad" style={{ fontSize: "48px", letterSpacing: "-.04em" }}>
-                <span data-count="300" data-suf="+">300+</span>
+                <span data-count="287" data-suf="+">287+</span>
               </span>
               <span className="small">happy clients</span>
             </div>

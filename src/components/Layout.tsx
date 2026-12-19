@@ -143,10 +143,10 @@ function Footer() {
               </a>
             </div>
             <div className="row" style={{ gap: "8px", flexWrap: "wrap" }}>
-              {REGIONS.filter((x) => x.flag).map((x) => (
+              {REGIONS.map((x) => (
                 <button type="button" className={"chip fchip" + (region?.code === x.code ? " on" : "")} key={x.code} onClick={() => setRegion(x.code)} aria-pressed={region?.code === x.code} title={`Set your country to ${x.name}`}>
                   <Flag r={x} size={16} />
-                  {x.short === "UK" ? "UK" : x.name}
+                  {x.code === "GB" ? "UK" : x.name}
                 </button>
               ))}
             </div>
@@ -174,12 +174,12 @@ function Footer() {
               <WaIcon size={16} /> WhatsApp {CONTACT.mobile}
             </a>
             <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-            <Link to="/contact#visit" className="small">{CONTACT.office} · visits by appointment</Link>
+            <Link to="/contact#visit" className="small">{CONTACT.office}. Visits by appointment.</Link>
           </div>
         </div>
         <BigWord />
         <div className="foot-bar">
-          <span className="small">© 2026 Trex Labs (Pvt) Ltd · Reg. {CONTACT.regNo} · 8+ years in tech</span>
+          <span className="small">© 2026 Trex Labs (Pvt) Ltd. Registered in Sri Lanka, {CONTACT.regNo}.</span>
           <span className="foot-links">
             <Link to="/privacy">Privacy &amp; cookies</Link>
             <span aria-hidden="true">|</span>

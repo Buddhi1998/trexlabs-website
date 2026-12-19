@@ -17,6 +17,7 @@ export type Client = {
 };
 
 export const CLIENTS: Client[] = [
+  { name: "Leisure in Lanka Tours", logo: "leisure-in-lanka-tours.webp", kind: "Tours & travel", travel: true },
   { name: "Ceylon Loop", logo: "ceylon-loop.webp", kind: "Tours & travel", travel: true },
   { name: "Rohan Tours Sri Lanka", logo: "rohan-tours.webp", kind: "Tours & transfers", travel: true },
   { name: "Elephant Leo Travels", logo: "elephant-leo-travels.webp", kind: "Wildlife tours", travel: true },

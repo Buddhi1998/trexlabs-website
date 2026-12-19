@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { asset } from "../lib/asset";
-import { REGIONS, regionChosen, setRegion, useRegion, type Region } from "../lib/region";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { REGIONS, allCountries, regionChosen, setRegion, useRegion, type Region } from "../lib/region";
 
-/** A country's flag, or a globe for "Other countries". */
+/** A country's round flag (flag-icons), or a globe for "Other countries". */
 export function Flag({ r, size = 20 }: { r: Region | null; size?: number }) {
-  if (r?.flag)
-    return <img className="rg-flag" src={asset(r.flag)} alt="" width={size} height={size} style={{ width: size, height: size }} />;
+  if (r && r.code !== "INTL")
+    // Square flag files from the flag-icons library (public/flags), loaded only when shown.
+    return <img className="rg-flag" src={`/flags/${r.code.toLowerCase()}.svg`} alt="" width={size} height={size} loading="lazy" decoding="async" style={{ width: size, height: size }} />;
   return (
     <span className="rg-flag rg-globe" style={{ width: size, height: size }} aria-hidden="true">
       <svg width={size * 0.72} height={size * 0.72} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -16,31 +16,59 @@ export function Flag({ r, size = 20 }: { r: Region | null; size?: number }) {
   );
 }
 
-/** The list of countries; used in the header menu and the cookie banner. */
+function Option({ x, on, onPick }: { x: Region; on: boolean; onPick: () => void }) {
+  return (
+    <li role="option" aria-selected={on}>
+      <button type="button" onClick={onPick}>
+        <Flag r={x} size={22} />
+        <span>{x.name}</span>
+        {on && (
+          <svg className="rg-tick" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        )}
+      </button>
+    </li>
+  );
+}
+
+/** Every country with its flag: our markets first, then a searchable A to Z list. Used in the header menu and the cookie banner. */
 function RegionList({ onPick }: { onPick?: () => void }) {
   const r = useRegion();
+  const [q, setQ] = useState("");
+  const list = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    const rest = allCountries().filter((x) => !x.market);
+    return t ? allCountries().filter((x) => x.name.toLowerCase().includes(t) || x.code.toLowerCase() === t || x.short.toLowerCase() === t) : rest;
+  }, [q]);
+  const pick = (code: string) => {
+    setRegion(code);
+    onPick?.();
+  };
   return (
-    <ul className="rg-list" role="listbox" aria-label="Choose your country">
-      {REGIONS.map((x) => (
-        <li key={x.code} role="option" aria-selected={r?.code === x.code}>
-          <button
-            type="button"
-            onClick={() => {
-              setRegion(x.code);
-              onPick?.();
-            }}
-          >
-            <Flag r={x} size={22} />
-            <span>{x.name}</span>
-            {r?.code === x.code && (
-              <svg className="rg-tick" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-            )}
-          </button>
-        </li>
-      ))}
-    </ul>
+    <div className="rg-wrap">
+      <label className="rg-search">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" /></svg>
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your country" aria-label="Search your country" autoComplete="off" />
+      </label>
+      <div className="rg-scroll" data-lenis-prevent="">
+        {!q && <span className="rg-sub">Where we work</span>}
+        {!q && (
+          <ul className="rg-list" role="listbox" aria-label="Our markets">
+            {REGIONS.map((x) => (
+              <Option key={x.code} x={x} on={r?.code === x.code} onPick={() => pick(x.code)} />
+            ))}
+          </ul>
+        )}
+        {!q && <span className="rg-sub">All countries</span>}
+        <ul className="rg-list" role="listbox" aria-label="Choose your country">
+          {list.map((x) => (
+            <Option key={x.code} x={x} on={r?.code === x.code} onPick={() => pick(x.code)} />
+          ))}
+          {!list.length && <li className="rg-none">No country found</li>}
+        </ul>
+      </div>
+    </div>
   );
 }
 

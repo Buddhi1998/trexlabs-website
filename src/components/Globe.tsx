@@ -20,6 +20,8 @@ export type GlobeConfig = {
   lon?: number;
   /** Degrees per frame of idle spin. */
   spin?: number;
+  /** Keep the idle turn between these longitudes (degrees), swinging back and forth, so the land with our markets stays in view. */
+  sway?: [number, number];
   /** "all" shows every label, true/undefined only the hub and the focused market, false none. */
   labels?: "all" | boolean;
   focus?: string | null;
@@ -313,6 +315,7 @@ function Earth({ cfg, focus, flyTo, dragging, pal }: {
   const view = useRef<View>({ lat: (cfg.lat ?? 10) * D2R, lon: (cfg.lon ?? 80) * D2R });
   const vel = useRef(0);
   const held = useRef(0);
+  const dir = useRef(1);
 
   const dotUniforms = useMemo(
     () => ({ uSize: { value: 2.6 }, uPx: { value: gl.getPixelRatio() }, uA: { value: new THREE.Color("#4D86FF") }, uB: { value: new THREE.Color("#A6F2FF") } }),
@@ -367,7 +370,16 @@ function Earth({ cfg, focus, flyTo, dragging, pal }: {
       v.lon += vel.current * k;
       vel.current *= Math.pow(0.94, k);
     } else if (!reduce && (!focus || performance.now() - held.current > 9000)) {
-      v.lon += cfg.spin * D2R * k;
+      if (cfg.sway) {
+        // Ease the turn down near each end and swing back, instead of rolling on into empty ocean.
+        const [a, b] = cfg.sway;
+        const deg = ((((v.lon / D2R) % 360) + 540) % 360) - 180;
+        if (deg > b) dir.current = -1;
+        else if (deg < a) dir.current = 1;
+        const edge = Math.min(deg - a, b - deg);
+        const ease = edge > 0 ? 0.25 + 0.75 * Math.min(edge / 25, 1) : 1;
+        v.lon += cfg.spin * D2R * k * dir.current * ease;
+      } else v.lon += cfg.spin * D2R * k;
     }
     if (group.current) group.current.rotation.set(v.lat, -v.lon, 0, "XYZ");
     dotUniforms.uSize.value = clamp(state.size.width / 230, 1.6, 3.6);

@@ -11,3 +11,6 @@ dev.log
 *.tsbuildinfo
 *.command
 Trex-Labs-Official-master/
+
+# temporary sync archives
+*.tgz

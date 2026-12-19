@@ -31,11 +31,11 @@ export function CtaSection({ title = "Let’s take your travel brand " }: { titl
           </a>
           <a className="btn g" href={CONTACT.callHref}>Call {CONTACT.mobile}</a>
         </div>
-        <span className="small cta-yrs" data-r="" data-d=".35">8+ years in tech · 300+ clients · 4 countries</span>
+        <span className="small cta-yrs" data-r="" data-d=".35">Building technology since 2018, for clients in four countries.</span>
       </div>
       <div style={{ position: "relative", height: "clamp(260px,34vw,460px)", marginTop: "40px" }}>
         <div className="globe-wrap" style={{ position: "absolute", left: "50%", top: 0, width: "min(1100px,130vw)", maxWidth: "none", transform: "translateX(-50%)" }} data-r="scale">
-          <GlobeLazy config={{ lat: -10, lon: 100, spin: 0.06, labels: "all" }} label="Slowly rotating globe" />
+          <GlobeLazy config={{ lat: -10, lon: 100, spin: 0.06, labels: false }} label="Slowly rotating globe" />
         </div>
       </div>
     </section>

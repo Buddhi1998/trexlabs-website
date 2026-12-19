@@ -42,7 +42,7 @@ export function ClientLogos({ travelOnly, tone = "dark" }: { travelOnly?: boolea
       <div className="wrap cl-head">
         <span className="small cl-k">{travelOnly ? "Trusted by Sri Lankan tour operators" : "Trusted by travel brands and growing businesses"}</span>
         <span className="small cl-stats">
-          <b>300+</b> clients · <b>4</b> countries · <b>8+</b> years
+          <b>287+</b> clients · <b>4</b> countries · <b>8+</b> years
         </span>
       </div>
       <ul className="sr-only">
