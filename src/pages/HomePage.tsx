@@ -3,7 +3,6 @@ import { asset } from "../lib/asset";
 import { GlobeLazy } from "../components/GlobeLazy";
 import { Scrub } from "../components/Scrub";
 import { Split } from "../components/Split";
-import { Snow } from "../components/Snow";
 import { Testimonials } from "../components/Testimonials";
 import { FaqSection } from "../components/FaqSection";
 import { CtaSection } from "../components/CtaSection";
@@ -24,7 +23,6 @@ import { ProofBand, OverseasNote } from "../sections/Trust";
 function Hero() {
   return (
     <section className="hero dark">
-      <Snow />
       <div className="aurora">
         <i />
         <i />

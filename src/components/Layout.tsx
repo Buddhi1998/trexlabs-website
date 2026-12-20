@@ -5,6 +5,7 @@ import { useSiteMotion } from "../lib/useSiteMotion";
 import { applyRouteSeo } from "../lib/seo";
 import { CONTACT, NAV } from "../data/company";
 import { Assistant } from "./Assistant";
+import { Snow } from "./Snow";
 import { WhatsAppButton, WaIcon } from "./WhatsAppButton";
 import { RegionPicker, CookieConsent, Flag } from "./Region";
 import { REGIONS, setRegion, useRegion } from "../lib/region";
@@ -358,6 +359,7 @@ export function Layout() {
     <>
       <Nav theme={theme} onToggle={toggle} />
       <ScrollTop />
+      <Snow />
       <WhatsAppButton />
       <CookieConsent />
       <Assistant />

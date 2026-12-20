@@ -3,27 +3,19 @@ import {
   ACESFilmicToneMapping,
   AdditiveBlending,
   BackSide,
-  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
   CatmullRomCurve3,
   CircleGeometry,
   Clock,
   Color,
-  ConeGeometry,
-  CylinderGeometry,
-  DirectionalLight,
   DoubleSide,
   Float32BufferAttribute,
   Group,
-  HemisphereLight,
-  LatheGeometry,
   LineBasicMaterial,
   LineSegments,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
-  Matrix4,
   NormalBlending,
   PerspectiveCamera,
   Points,
@@ -33,9 +25,7 @@ import {
   ShaderMaterial,
   SphereGeometry,
   SRGBColorSpace,
-  TorusGeometry,
   TubeGeometry,
-  Vector2,
   Vector3,
   WebGLRenderer,
 } from "three";
@@ -66,7 +56,7 @@ export type GlobeConfig = {
   markets?: Market[];
   hub?: Market;
   light?: boolean;
-  /** Christmas extras (Santa hat, snowman, presents on the arcs). Shown only while html.xmas is set. */
+  /** Christmas extra: a ring of twinkling fairy lights round the globe. Shown only while html.xmas is set. */
   festive?: boolean;
 };
 
@@ -216,7 +206,7 @@ function graticule(pal: Pal, bag: Bag) {
 
 type Bag = <T extends { dispose(): void }>(x: T) => T;
 
-function arc(from: Market, to: Market, index: number, focused: boolean, pal: Pal, bag: Bag, ticks: Tick[], festive = false) {
+function arc(from: Market, to: Market, index: number, focused: boolean, pal: Pal, bag: Bag, ticks: Tick[]) {
   const curve = new CatmullRomCurve3(arcPoints(from, to));
   const group = new Group();
   const baseMat = bag(new MeshBasicMaterial({ color: C.cyan, transparent: true, opacity: 0.38, depthWrite: false }));
@@ -234,14 +224,13 @@ function arc(from: Market, to: Market, index: number, focused: boolean, pal: Pal
     }),
   );
   group.add(new Mesh(bag(new TubeGeometry(curve, 160, 0.009, 8, false)), pulseMat));
-  const head = festive ? gift(bag) : new Mesh(bag(new SphereGeometry(0.014, 12, 12)), bag(new MeshBasicMaterial({ color: "#ffffff" })));
+  const head = new Mesh(bag(new SphereGeometry(0.014, 12, 12)), bag(new MeshBasicMaterial({ color: "#ffffff" })));
   group.add(head);
   ticks.push((t) => {
     const ph = (t * 0.35 + index * 0.27) % 1.3;
     uniforms.uPhase.value = ph;
     head.visible = ph < 1;
     if (ph < 1) head.position.copy(curve.getPointAt(clamp(ph, 0, 1)));
-    if (festive) head.rotation.set(t * 1.7 + index, t * 2.3, 0);
     baseMat.color.set(focused ? C.coral : pal.arc);
     baseMat.opacity = focused ? 0.9 : 0.38;
   });
@@ -304,128 +293,85 @@ function atmosphere(pal: Pal, bag: Bag) {
   return [shell(pal.atmoIn, 2.4, 0.75, 1.12, 64), shell(pal.atmoOut, 1.6, 0.5, 1.26, 48)];
 }
 
-/* ---------- Christmas extras (original designs, lit like real objects) ---------- */
+/* ---------- Christmas: a ring of fairy lights round the globe ---------- */
 
-const std = (bag: Bag, color: string, roughness = 0.6, metalness = 0) => bag(new MeshStandardMaterial({ color, roughness, metalness }));
+const bulbVert = /* glsl */ `
+attribute vec3 aColor; attribute float aPhase; attribute float aSpeed;
+uniform float uTime; uniform float uSize; uniform float uPx;
+varying vec3 vC; varying float vB;
+void main(){
+  vec4 mv = modelViewMatrix * vec4(position, 1.);
+  float tw = sin(uTime * aSpeed + aPhase);
+  vB = .55 + .45 * tw * tw;                  // each bulb twinkles at its own pace
+  vC = aColor;
+  gl_PointSize = uSize * uPx * (4. / -mv.z) * (.8 + .35 * vB);
+  gl_Position = projectionMatrix * mv;
+}`;
+const bulbFrag = /* glsl */ `
+uniform float uLight;
+varying vec3 vC; varying float vB;
+void main(){
+  float d = length(gl_PointCoord - .5) * 2.;
+  if (d > 1.) discard;
+  float core = smoothstep(.34, .0, d);
+  float halo = pow(1. - d, 2.2) * .55;
+  vec3 col = mix(vC, vec3(1.), core * .55);
+  float a = (core + halo) * vB;
+  if (uLight > .5) { col = mix(vC, vec3(1.), core * core * .5); a = clamp(core * 1.35 + halo * 1.3, 0., 1.) * (.5 + .5 * vB); }
+  gl_FragColor = vec4(col, a);
+}`;
 
-/** A small present: red box, gold ribbon both ways, carried along the flight arcs. */
-function gift(bag: Bag) {
-  const g = new Group();
-  const s = 0.034;
-  g.add(new Mesh(bag(new BoxGeometry(s, s, s)), std(bag, "#D7263D", 0.45)));
-  const gold = std(bag, "#F2C14E", 0.3, 0.6);
-  g.add(new Mesh(bag(new BoxGeometry(s * 1.04, s * 1.04, s * 0.26)), gold));
-  g.add(new Mesh(bag(new BoxGeometry(s * 0.26, s * 1.04, s * 1.04)), gold));
-  return g;
-}
-
-/** Santa hat resting on top of the globe, drooping to the left. Does not turn with the Earth. */
-function santaHat(bag: Bag, ticks: Tick[]) {
-  const hat = new Group();
-  // Cone profile, then bend it so the tip flops over.
-  const prof: Vector2[] = [];
-  for (let i = 0; i <= 24; i++) {
-    const t = i / 24;
-    prof.push(new Vector2(0.61 * Math.pow(1 - t, 1.1) + 0.004, t * 0.66));
+function fairyLights(pal: Pal, bag: Bag, ticks: Tick[], ctx: Ctx) {
+  const light = pal === PALETTE.light;
+  const R = 1.075, bulbs = 66, swoops = 16;
+  // The wire dips between hanging points, like a real garland.
+  const at = (u: number, drop = 0) => {
+    const a = u * Math.PI * 2;
+    const sag = Math.pow(Math.abs(Math.sin(u * Math.PI * swoops)), 1.6) * 0.045;
+    return new Vector3(Math.cos(a) * R, -sag - drop, Math.sin(a) * R);
+  };
+  const ring = new Group();
+  const wire: number[] = [];
+  const N = 720;
+  for (let i = 0; i < N; i++) {
+    const p = at(i / N), q = at((i + 1) / N);
+    wire.push(p.x, p.y, p.z, q.x, q.y, q.z);
   }
-  const geo = bag(new LatheGeometry(prof, 64));
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const y = pos.getY(i), t = y / 0.66;
-    pos.setX(i, pos.getX(i) - 0.46 * t * t);
-    pos.setY(i, y - 0.24 * t * t * t);
-  }
-  geo.computeVertexNormals();
-  const red = std(bag, "#C8102E", 0.75);
-  const cone = new Mesh(geo, red);
-  hat.add(cone);
-  const fur = std(bag, "#F5F7FA", 1);
-  const band = new Mesh(bag(new TorusGeometry(0.63, 0.085, 20, 72)), fur);
-  band.rotation.x = Math.PI / 2;
-  hat.add(band);
-  const pom = new Mesh(bag(new SphereGeometry(0.08, 24, 24)), fur);
-  pom.position.set(-0.47, 0.66 - 0.24 - 0.02, 0);
-  hat.add(pom);
-  hat.position.set(-0.05, 0.8, 0.1);
-  hat.rotation.set(0.3, 0, 0.12);
-  ticks.push((t) => {
-    // a slow, soft sway of the tip
-    hat.rotation.z = 0.12 + Math.sin(t * 0.9) * 0.025;
-  });
-  return hat;
-}
+  const wg = bag(new BufferGeometry());
+  wg.setAttribute("position", new Float32BufferAttribute(wire, 3));
+  ring.add(new LineSegments(wg, bag(new LineBasicMaterial({ color: light ? "#8A7344" : "#C9A65A", transparent: true, opacity: light ? 0.55 : 0.35, depthWrite: false }))));
 
-/** A snowman standing on the globe's upper right shoulder, facing the visitor. Does not turn with the Earth. */
-function snowman(bag: Bag, ticks: Tick[]) {
-  const man = new Group();
-  const snow = std(bag, "#FFFFFF", 0.95);
-  const ball = (r: number, y: number) => {
-    const m = new Mesh(bag(new SphereGeometry(r, 32, 32)), snow);
-    m.position.y = y;
-    man.add(m);
-  };
-  ball(0.078, 0.06);
-  ball(0.058, 0.175);
-  ball(0.042, 0.265);
-  const coal = std(bag, "#1B1F2A", 0.5);
-  const dot = (r: number, x: number, y: number, z: number) => {
-    const m = new Mesh(bag(new SphereGeometry(r, 10, 10)), coal);
-    m.position.set(x, y, z);
-    man.add(m);
-  };
-  dot(0.0065, -0.014, 0.275, 0.037);
-  dot(0.0065, 0.014, 0.275, 0.037);
-  dot(0.007, 0, 0.19, 0.056);
-  dot(0.007, 0, 0.16, 0.057);
-  dot(0.008, 0, 0.09, 0.077);
-  const nose = new Mesh(bag(new ConeGeometry(0.008, 0.045, 14)), std(bag, "#F08A24", 0.55));
-  nose.rotation.x = Math.PI / 2;
-  nose.position.set(0, 0.262, 0.06);
-  man.add(nose);
-  // scarf in brand coral, with a hanging tail
-  const scarfMat = std(bag, "#FF6B4A", 0.8);
-  const scarf = new Mesh(bag(new TorusGeometry(0.043, 0.012, 12, 32)), scarfMat);
-  scarf.rotation.x = Math.PI / 2;
-  scarf.position.y = 0.225;
-  man.add(scarf);
-  const tail = new Mesh(bag(new BoxGeometry(0.018, 0.06, 0.008)), scarfMat);
-  tail.position.set(0.024, 0.195, 0.045);
-  tail.rotation.z = 0.25;
-  man.add(tail);
-  // top hat with a brand-blue band
-  const black = std(bag, "#151925", 0.45);
-  const brim = new Mesh(bag(new CylinderGeometry(0.05, 0.05, 0.007, 32)), black);
-  brim.position.y = 0.3;
-  man.add(brim);
-  const crown = new Mesh(bag(new CylinderGeometry(0.031, 0.031, 0.052, 32)), black);
-  crown.position.y = 0.329;
-  man.add(crown);
-  const hband = new Mesh(bag(new CylinderGeometry(0.0315, 0.0315, 0.011, 32)), std(bag, "#1A56DB", 0.4));
-  hband.position.y = 0.31;
-  man.add(hband);
-  // twig arms
-  const wood = std(bag, "#6B4A2E", 0.9);
-  const arm = (side: number) => {
-    const a = new Mesh(bag(new CylinderGeometry(0.0035, 0.004, 0.1, 6)), wood);
-    a.position.set(side * 0.095, 0.2, 0);
-    a.rotation.z = side * -1.05;
-    man.add(a);
-  };
-  arm(-1);
-  arm(1);
-  // Stand on the sphere, up = outward normal, front facing the camera.
-  const surf = new Vector3(0.6, 0.6, 0.53).normalize(); // where he stands
-  const up = new Vector3(0, 1, 0).lerp(surf, 0.3).normalize(); // mostly upright, leaning out a little
-  const fwd = new Vector3(0, 0, 1).sub(up.clone().multiplyScalar(up.z)).normalize();
-  const right = new Vector3().crossVectors(up, fwd).normalize();
+  const palette = light ? ["#F2A900", "#E0313A", "#F6B92B", "#1FA35B", "#FF7A45"] : ["#FFD27A", "#FFF1D6", "#FF9A6B", "#FFE2A3", "#9FE8FF"];
+  const pos: number[] = [], col: number[] = [], ph: number[] = [], sp: number[] = [];
+  for (let i = 0; i < bulbs; i++) {
+    const u = (i + 0.5) / bulbs;
+    const p = at(u, 0.018);
+    pos.push(p.x, p.y, p.z);
+    const c = new Color(palette[i % palette.length]);
+    col.push(c.r, c.g, c.b);
+    ph.push(Math.random() * Math.PI * 2);
+    sp.push(0.8 + Math.random() * 1.6);
+  }
+  const bg = bag(new BufferGeometry());
+  bg.setAttribute("position", new Float32BufferAttribute(pos, 3));
+  bg.setAttribute("aColor", new Float32BufferAttribute(col, 3));
+  bg.setAttribute("aPhase", new Float32BufferAttribute(ph, 1));
+  bg.setAttribute("aSpeed", new Float32BufferAttribute(sp, 1));
+  const uniforms = { uTime: { value: 0 }, uSize: { value: 14 }, uPx: { value: ctx.pxRatio }, uLight: { value: light ? 1 : 0 } };
+  ring.add(
+    new Points(
+      bg,
+      bag(new ShaderMaterial({ vertexShader: bulbVert, fragmentShader: bulbFrag, uniforms, transparent: true, depthWrite: false, blending: light ? NormalBlending : AdditiveBlending })),
+    ),
+  );
+  // Tilt it so it reads as a ring wrapping the globe; the half behind the Earth is hidden by depth.
   const holder = new Group();
-  holder.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(right, up, fwd));
-  holder.position.copy(surf.clone().multiplyScalar(0.985));
-  man.scale.setScalar(1.45);
-  holder.add(man);
+  holder.rotation.set(0.34, 0, -0.22);
+  holder.add(ring);
   ticks.push((t) => {
-    man.rotation.z = Math.sin(t * 1.3) * 0.05;
-    man.rotation.y = Math.sin(t * 0.6) * 0.18;
+    uniforms.uTime.value = t;
+    uniforms.uSize.value = clamp(ctx.size.width / 36, 9, 17) * (light ? 1.15 : 1);
+    ring.rotation.y = t * 0.06; // the lights travel slowly round the globe
   });
   return holder;
 }
@@ -457,15 +403,8 @@ function buildWorld(pal: Pal, focus: string | null, cfg: GlobeConfig, ctx: Ctx, 
   const markets = cfg.markets ?? MARKETS;
   const hub = cfg.hub ?? HUB;
   const festive = !!cfg.festive && typeof document !== "undefined" && document.documentElement.classList.contains("xmas");
-  markets.filter((m) => m.key !== hub.key).forEach((m, i) => earth.add(arc(hub, m, i, focus === m.key, pal, bag, ticks, festive)));
-  if (festive) {
-    // Soft studio light for the 3D extras only (the globe's own shaders ignore lights).
-    root.add(new HemisphereLight("#FFFFFF", pal === PALETTE.light ? "#9DB7F0" : "#1A3C8F", 1.6));
-    const sun = new DirectionalLight("#FFFFFF", 2.2);
-    sun.position.set(-2, 3, 4);
-    root.add(sun);
-    root.add(santaHat(bag, ticks), snowman(bag, ticks));
-  }
+  markets.filter((m) => m.key !== hub.key).forEach((m, i) => earth.add(arc(hub, m, i, focus === m.key, pal, bag, ticks)));
+  if (festive) root.add(fairyLights(pal, bag, ticks, ctx));
   markets.forEach((m, i) => {
     const isHub = m.key === hub.key;
     const hi = focus === m.key || isHub;
@@ -564,9 +503,7 @@ export function Globe({ config = {}, label = "Rotating globe showing Trex Labs i
     renderer.domElement.style.display = "block";
     box.appendChild(renderer.domElement);
     const camera = new PerspectiveCamera(35, 1, 0.1, 20);
-    // In the Christmas season a festive globe sits a little further back, to make room for the hat.
-    const roomy = !!cfgRef.current.festive && document.documentElement.classList.contains("xmas");
-    camera.position.set(0, 0, roomy ? 4.6 : 4);
+    camera.position.set(0, 0, 4);
     camera.lookAt(0, 0, 0);
     const scene = new Scene();
     const ctx: Ctx = { camera, size: { width: 1, height: 1 }, layer, pxRatio: renderer.getPixelRatio() };

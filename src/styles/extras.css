@@ -939,16 +939,12 @@ html.lenis,html.lenis body{height:auto}
 html.xmas .xmas-only{display:revert!important}
 html.xmas .pill.xmas-only{display:inline-flex!important}
 html.xmas .xmas-hide{display:none!important}
-.snow{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.6s ease;
-  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 100%)}
+.snow{position:fixed;inset:0;width:100vw;height:100vh;z-index:45;pointer-events:none;opacity:0;transition:opacity 2s ease}
 .snow.on{opacity:1}
+html:not(.xmas) .snow{display:none}
 .pill-xmas .new{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#E9A93A,#F6D27A);color:#3A2405}
 .pill-xmas .new svg{flex:none}
 .foot-xmas{display:flex;align-items:center;gap:10px;margin:0 0 18px;font:500 15px/1.4 'Inter';color:#F6D27A}
 html.xmas .foot-xmas.xmas-only{display:flex!important}
 @media (max-width:560px){.pill-xmas{max-width:100%;padding-left:8px;gap:8px;font-size:13.5px}.pill-xmas .nl{display:none}.pill-xmas .new{padding:0 7px}}
 @media (max-width:360px){.pill-xmas>svg:last-child{display:none}}
-/* Room for the Santa hat and snowman on the hero globe */
-html.xmas .hero .hf-1{top:24%}
-html.xmas .hero .hf-2{top:34%}
-@media (max-width:980px){html.xmas .hero .hf-2{display:none}html.xmas .hero .hf-1{top:26%}}
