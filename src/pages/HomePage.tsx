@@ -18,6 +18,7 @@ import { Arrow } from "../components/Icon";
 import { WaIcon } from "../components/WhatsAppButton";
 import { CONTACT } from "../data/company";
 import { ProofBand, OverseasNote } from "../sections/Trust";
+import { LeakCycle, type LeakStep } from "../components/LeakCycle";
 
 
 function Hero() {
@@ -86,6 +87,7 @@ function Hero() {
         </div>
         <div className="globe-wrap" data-r="scale" data-d=".2">
           <GlobeLazy config={{ lat: 14, lon: 70, spin: 0.07, labels: "all", sway: [10, 150], festive: true }} label="Rotating globe showing Trex Labs in Sri Lanka connected to clients in the United Kingdom, Australia and New Zealand. Drag to turn it." />
+          <div className="hf-feed" aria-hidden="true">
           <div className="float glass island hf hf-1" aria-hidden="true">
             <div className="row" style={{ gap: "12px", alignItems: "center" }}>
               <span className="hf-ico" style={{ background: "#25D366" }}>
@@ -124,6 +126,7 @@ function Hero() {
               </div>
             </div>
           </div>
+          </div>
         </div>
       </div>
       <div className="scroll-cue" aria-hidden="true">
@@ -146,50 +149,50 @@ function Manifesto() {
   );
 }
 
-const LOSS = [
+const LOSS: LeakStep[] = [
   {
     t: "Hear",
+    left: 65,
     q: "“A friend says: visit Sri Lanka!”",
     lose: "You’re not on their feed",
     tag: "Marketing",
     fix: "Social campaigns and reels",
-    ico: "",
     d: "M3 11l18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6",
   },
   {
     t: "Search",
+    left: 39,
     q: "“Best tours in Sri Lanka?”",
     lose: "Not on Google or AI search",
     tag: "SEO",
     fix: "Ranked on Google and ChatGPT",
-    ico: "cy",
     d: "M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z",
   },
   {
     t: "Compare",
+    left: 23,
     q: "“Which one can we trust?”",
     lose: "Slow, outdated website",
     tag: "Website",
     fix: "A fast site that builds trust",
-    ico: "co",
     d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",
   },
   {
     t: "Ask",
+    left: 12,
     q: "“Can you plan 10 days?”",
     lose: "You reply a day later",
     tag: "AI",
     fix: "AI replies in seconds, 24/7",
-    ico: "",
     d: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
   },
   {
     t: "Book",
+    left: 7,
     q: "“Great, let’s book it.”",
     lose: "Too many steps to book",
     tag: "Booking",
     fix: "One-tap direct booking",
-    ico: "cy",
     d: "M8 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM19 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6",
   },
 ];
@@ -207,52 +210,16 @@ function GuestJourney() {
         <div>
           <div className="col" style={{ gap: "22px", maxWidth: "780px" }}>
             <span className="eyebrow" data-r="">Why you’re missing guests</span>
-            <Split as="h2" className="h2">Think like a traveller. Would they find you?</Split>
+            <Split as="h2" className="h2">100 travellers want Sri Lanka. How many book with you?</Split>
             <p className="lead" data-r="" data-d=".15">
-              They hear, search, compare, ask and book. Miss one step and a competitor gets the booking.
+              They hear, search, compare, ask and book. At every step some slip away to a competitor. Tap a step to see where.
             </p>
           </div>
         </div>
-        <div className="jn-track" data-journey="">
-          <div className="jn-line">
-            <i />
-            <span className="jn-plane">
-              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
-              </svg>
-            </span>
-          </div>
-          <div className="jn-grid">
-            {LOSS.map((st, i) => (
-              <article className="jn" data-r="" data-d={(i * 0.08).toFixed(2)} key={st.t}>
-                <div className="jn-top">
-                  <span className="jn-n">{String(i + 1).padStart(2, "0")}</span>
-                  <span className={"ico sm " + st.ico}>
-                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d={st.d} />
-                    </svg>
-                  </span>
-                </div>
-                <h3 className="h3">{st.t}</h3>
-                <p className="jn-q">{st.q}</p>
-                <p className="jn-x">
-                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
-                  <span>{st.lose}</span>
-                </p>
-                <p className="jn-ok">
-                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
-                  <span><b>{st.tag}</b>{st.fix}</span>
-                </p>
-              </article>
-            ))}
-          </div>
+        <div data-r="" data-d=".1">
+          <LeakCycle steps={LOSS} />
+          <p className="lc-note">Example for a typical small travel business. Your free check shows your real numbers.</p>
         </div>
-        <p className="jn-sum" data-r="">
-          <span className="jn-sum-x">Miss a step</span>
-          <Arrow size={16} />
-          <span>they book with a competitor.</span>
-          <b>We close every step, from marketing to AI.</b>
-        </p>
         <div className="fix-steps" data-r="">
           <div className="fix-head">
             <span className="eyebrow">Our procedure</span>

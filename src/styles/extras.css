@@ -1018,3 +1018,76 @@ html.xmas .foot-xmas.xmas-only{display:flex!important}
   .lp-table-wrap:has(thead th:nth-child(4))::after{content:"Swipe to compare";display:block;padding:10px 14px;font:500 12.5px/1 'Inter';color:#5B6B8F;border-top:1px solid #EDF1F8;position:sticky;left:0}
   .dark .lp-table-wrap:has(thead th:nth-child(4))::after{color:#8FA0C4;border-color:rgba(255,255,255,.08)}
 }
+/* ---------- hero cards: off the globe on phones, one at a time underneath ---------- */
+.hf-feed{display:contents}
+.hero .scroll-cue{z-index:1}
+@media (max-width:980px){
+  .hero .globe-wrap{margin-bottom:92px;overflow:visible}
+  .hero .scroll-cue{display:none}
+  .hf-feed{display:block;position:absolute;left:0;right:0;top:calc(100% + 10px);height:72px;pointer-events:none}
+  .hf-feed .hf{left:50%!important;right:auto!important;top:0!important;bottom:auto!important;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);opacity:0;animation:hfcycle 12s infinite both}
+  .hf-feed .hf-1{animation-delay:0s}.hf-feed .hf-2{animation-delay:4s}.hf-feed .hf-3{animation-delay:8s}
+}
+@keyframes hfcycle{0%{opacity:0;transform:translate(-50%,10px)}4%,30%{opacity:1;transform:translate(-50%,0)}34%,100%{opacity:0;transform:translate(-50%,-8px)}}
+@media (max-width:980px) and (prefers-reduced-motion:reduce){.hf-feed .hf{animation:none}.hf-feed .hf-1{opacity:1}}
+
+/* ---------- Guest cycle: 100 travellers, where they slip away ---------- */
+.lc{margin-top:56px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(20px,4vw,56px);border-radius:32px;color:#fff;background:radial-gradient(120% 90% at 20% 10%,#12306F 0%,#0A1A45 45%,#061031 100%);box-shadow:0 40px 90px rgba(6,16,49,.35),inset 0 1px 0 rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08)}
+.lc-ring{position:relative;width:100%;max-width:560px;aspect-ratio:1;margin:0 auto}
+.lc-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lc-seg path{stroke:rgba(120,155,230,.32);transition:stroke .6s var(--ease)}
+.lc-seg.on path{stroke:url(#lcFlow)}
+.lc-seg.back path{stroke:#34D399;stroke-dasharray:2 7;opacity:.75}
+.lc-dot{fill:#CFFBFF;opacity:0;transition:opacity .4s}
+.lc-seg.on .lc-dot{opacity:.95}
+.lc-back-t{font:600 12px 'Inter';fill:#6EE7B7;letter-spacing:.02em}
+.lc-leak line{stroke:rgba(255,107,74,.35);stroke-width:2;stroke-dasharray:3 5;stroke-linecap:round}
+.lc-leak circle{fill:#FF6B4A;opacity:.35}
+.lc-leak.on line{stroke:#FF6B4A}
+.lc-leak.on circle{opacity:1}
+.lc-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;pointer-events:none}
+.lc-k{font:600 13px/1.2 'Inter';color:#9FB0D0}
+.lc-n{font-size:clamp(56px,7vw,96px);line-height:1;letter-spacing:-.05em;background:linear-gradient(160deg,#fff 30%,#8AF6FF);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.lc-of{font:500 13.5px/1.3 'Inter';color:#C9D6F0}
+.lc-node{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;display:grid;place-items:center;color:#9FB0D0;background:#0C1D4D;border:1.5px solid rgba(140,170,240,.3);box-shadow:0 10px 24px rgba(0,0,0,.35);transition:transform .45s var(--ease),background .4s,color .4s,border-color .4s,box-shadow .4s;z-index:2}
+.lc-node:hover{transform:scale(1.08);color:#fff}
+.lc-node.done{color:#CFE0FF;border-color:rgba(61,123,255,.6)}
+.lc-node.on{color:#fff;transform:scale(1.14);background:linear-gradient(145deg,#4C86FF,#1A56DB 55%,#0B3AA8);border-color:#8AF6FF;box-shadow:0 0 0 7px rgba(18,226,240,.14),0 14px 32px rgba(26,86,219,.55)}
+.lc-lab{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap;pointer-events:none;opacity:.7;transition:opacity .4s}
+.lc-lab b{font:600 14.5px/1.1 'Sora';letter-spacing:-.02em;color:#fff}
+.lc-lab em{font:600 12px/1 'Inter';font-style:normal;color:#FF8A6B}
+.lc-lab.on{opacity:1}
+.lc-panel{display:flex;flex-direction:column;gap:22px;min-height:360px}
+.lc-step{display:flex;align-items:center;justify-content:space-between;font:600 13px/1 'Inter';color:#9FB0D0}
+.lc-ctl{display:flex;gap:8px}
+.lc-ctl button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);color:#fff;transition:background .3s,border-color .3s}
+.lc-ctl button:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35)}
+.lc-body{display:flex;flex-direction:column;gap:14px;animation:lcIn .5s var(--ease) both}
+@keyframes lcIn{from{opacity:0;transform:translateY(8px)}}
+.lc-body .h3{color:#fff}
+.lc-q{font:500 17px/1.4 'Inter';color:#8AF6FF;margin:0}
+.lc-loss{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:18px;background:rgba(255,107,74,.1);border:1px solid rgba(255,107,74,.25)}
+.lc-big{font-size:38px;line-height:1;letter-spacing:-.04em;color:#FF8A6B;flex:none}
+.lc-loss>span:last-child{display:flex;flex-direction:column;gap:3px;font:500 14.5px/1.4 'Inter';color:#FFD0C2}
+.lc-loss b{font-weight:600;color:#fff}
+.lc-fix{display:flex;gap:10px;align-items:flex-start;margin:0;padding:16px 18px;border-radius:18px;background:rgba(18,226,240,.08);border:1px solid rgba(18,226,240,.25);font:500 14.5px/1.45 'Inter';color:#DDF8FF}
+.lc-fix svg{flex:none;margin-top:3px;color:var(--cyan)}
+.lc-fix span{display:flex;flex-direction:column;gap:3px}
+.lc-fix b{font-weight:600;color:#fff}
+.lc-dots{display:flex;gap:8px;margin-top:auto}
+.lc-dots button{width:28px;height:6px;border-radius:6px;background:rgba(255,255,255,.18);transition:background .3s,width .3s}
+.lc-dots button.on{width:44px;background:linear-gradient(90deg,var(--blue2),var(--cyan))}
+.lc-note{margin:14px 4px 0;font:500 13px/1.5 'Inter';color:#8193B8}
+.light .lc-note:not(.island *),.mist .lc-note{color:var(--slate)}
+@media (max-width:980px){
+  .lc{grid-template-columns:minmax(0,1fr);margin-top:40px;border-radius:26px;padding:22px 16px 24px}
+  .lc-panel{min-height:0}
+  .lc-node{width:46px;height:46px;margin:-23px 0 0 -23px}
+  .lc-node svg{width:17px;height:17px}
+  .lc-lab b{font-size:12.5px}.lc-lab em{font-size:11px}
+  .lc-back-t{font-size:14px}
+  .lc-ring{margin-bottom:-28px}
+  .lc-k,.lc-of{font-size:12px}
+  .lc-loss{padding:14px}.lc-big{font-size:32px}
+}
+@media (prefers-reduced-motion:reduce){.lc-dot,.lc-leak circle{display:none}.lc-body{animation:none}}
