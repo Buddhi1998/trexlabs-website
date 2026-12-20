@@ -152,47 +152,59 @@ function Manifesto() {
 const LOSS: LeakStep[] = [
   {
     t: "Hear",
-    left: 65,
-    q: "“A friend says: visit Sri Lanka!”",
-    lose: "You’re not on their feed",
+    q: "“A friend posted Sri Lanka. Let’s go!”",
+    reason: "You’re not on their feed",
+    stat: "75%",
+    statText: "of travellers get trip ideas from social media.",
+    est: "That’s about 1.77 million of Sri Lanka’s 2025 visitors.",
     tag: "Marketing",
-    fix: "Social campaigns and reels",
+    fix: "Social campaigns and reels that put you in front of them.",
+    src: { name: "Booking.com survey, via Statista", url: "https://www.statista.com/chart/amp/30135/media-influences-on-travel-destination" },
     d: "M3 11l18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6",
   },
   {
     t: "Search",
-    left: 39,
     q: "“Best tours in Sri Lanka?”",
-    lose: "Not on Google or AI search",
+    reason: "You’re not on Google or AI search",
+    stat: "61%",
+    statText: "of travellers use search engines when booking a trip.",
+    est: "That’s about 1.44 million of Sri Lanka’s 2025 visitors.",
     tag: "SEO",
-    fix: "Ranked on Google and ChatGPT",
+    fix: "Ranked on Google and answered by ChatGPT and other AI search.",
+    src: { name: "APH travel booking statistics", url: "https://www.aph.com/holidays/travel-booking-statistics/" },
     d: "M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z",
   },
   {
     t: "Compare",
-    left: 23,
     q: "“Which one can we trust?”",
-    lose: "Slow, outdated website",
+    reason: "Your website is too slow",
+    stat: "53%",
+    statText: "of mobile visits are abandoned when a page takes over 3 seconds to load.",
     tag: "Website",
-    fix: "A fast site that builds trust",
+    fix: "A fast, modern site that loads in under 2 seconds and builds trust.",
+    src: { name: "Google research", url: "https://blog.google/products/admanager/the-need-for-mobile-speed/" },
     d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",
   },
   {
     t: "Ask",
-    left: 12,
-    q: "“Can you plan 10 days?”",
-    lose: "You reply a day later",
+    q: "“Can you plan 10 days for us?”",
+    reason: "You replied too late",
+    stat: "7×",
+    statText: "more likely to win the customer when you reply within an hour. Only 37% of businesses do.",
     tag: "AI",
-    fix: "AI replies in seconds, 24/7",
+    fix: "An AI assistant that replies in seconds, 24/7, on WhatsApp and your site.",
+    src: { name: "Harvard Business Review", url: "https://hbr.org/2011/03/the-short-life-of-online-sales-leads" },
     d: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
   },
   {
     t: "Book",
-    left: 7,
     q: "“Great, let’s book it.”",
-    lose: "Too many steps to book",
+    reason: "They can’t book online",
+    stat: "72%",
+    statText: "of travellers prefer to book their trips online.",
     tag: "Booking",
-    fix: "One-tap direct booking",
+    fix: "One-tap direct booking and payment, with no OTA commission.",
+    src: { name: "Statista survey of US travellers", url: "https://www.statista.com/chart/amp/29622/travel-bookings-online-vs-agency/" },
     d: "M8 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM19 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6",
   },
 ];
@@ -210,15 +222,17 @@ function GuestJourney() {
         <div>
           <div className="col" style={{ gap: "22px", maxWidth: "780px" }}>
             <span className="eyebrow" data-r="">Why you’re missing guests</span>
-            <Split as="h2" className="h2">100 travellers want Sri Lanka. How many book with you?</Split>
+            <Split as="h2" className="h2">2.36 million tourists came to Sri Lanka. How many booked with you?</Split>
             <p className="lead" data-r="" data-d=".15">
-              They hear, search, compare, ask and book. At every step some slip away to a competitor. Tap a step to see where.
+              They hear, search, compare, ask and book. Miss one step and the booking goes to a competitor. Here’s why, step by step.
             </p>
           </div>
         </div>
         <div data-r="" data-d=".1">
-          <LeakCycle steps={LOSS} />
-          <p className="lc-note">Example for a typical small travel business. Your free check shows your real numbers.</p>
+          <LeakCycle steps={LOSS} total="2.36M" totalText="tourists came to Sri Lanka in 2025" />
+          <p className="lc-note">
+            Arrivals: <a href="https://www.sltda.gov.lk/storage/common_media/Monthly_Tourits_Arrivals_Report-December-2025-Final.pdf" target="_blank" rel="noopener noreferrer">SLTDA, 2,362,521 tourists in 2025</a>. Other figures are global travel studies; the estimates apply them to Sri Lanka’s visitors. Your free check shows your own numbers.
+          </p>
         </div>
         <div className="fix-steps" data-r="">
           <div className="fix-head">

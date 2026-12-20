@@ -1,30 +1,33 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * "Where your guests go" cycle.
- * Five steps a traveller takes (hear, search, compare, ask, book) arranged as a
- * ring. The ring gets thinner after every step to show how many travellers are
- * still with the business; a small red leak at each step shows the share lost
- * there. The last arc (book → hear) closes the loop: happy guests tell friends.
- * Figures are an illustration, labelled as such under the ring.
+ * "Why you're missing bookings" cycle.
+ * The five steps a traveller takes (hear, search, compare, ask, book) sit around a ring, with Sri Lanka's
+ * 2025 tourist arrivals in the middle. Each step shows a real, sourced statistic and, in big letters,
+ * the reason a business loses the booking there. The last arc (book → hear) closes the loop:
+ * happy guests tell friends.
  */
 
 export type LeakStep = {
   t: string;
   q: string;
-  lose: string;
+  /** the reason the booking is lost, shown big */
+  reason: string;
+  stat: string;
+  statText: string;
+  /** optional line applying the stat to Sri Lanka's visitors */
+  est?: string;
   tag: string;
   fix: string;
+  src: { name: string; url: string };
   d: string;
-  /** travellers still with you after this step, out of 100 */
-  left: number;
 };
 
-const SIZE = 520; // viewBox size
-const O = 60; // margin around the ring inside the viewBox
-const C = SIZE / 2 - O; // centre in ring coordinates (200)
-const R = 140; // ring radius
-const GAP = 11; // degrees left empty either side of a step
+const SIZE = 520;
+const O = 60;
+const C = SIZE / 2 - O;
+const R = 140;
+const GAP = 11;
 const ang = (i: number, n: number) => -90 + (360 / n) * i;
 const pt = (a: number, r: number) => {
   const rad = (a * Math.PI) / 180;
@@ -36,40 +39,67 @@ const arc = (a1: number, a2: number, r: number) => {
   const [x2, y2] = pt(a2, r);
   return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
 };
-const width = (left: number) => 2.5 + (left / 100) * 20;
-
-function useTween(target: number, ms = 650) {
-  const [v, setV] = useState(target);
-  const from = useRef(target);
+/** Counts a figure like "2.36M", "75%" or "7×" up from zero, keeping its decimals and its sign. */
+function CountUp({ value, run, ms = 1400 }: { value: string; run: boolean; ms?: number }) {
+  const m = value.match(/^([^\d]*)([\d.]+)(.*)$/);
+  const target = m ? parseFloat(m[2]) : 0;
+  const dec = m && m[2].includes(".") ? m[2].split(".")[1].length : 0;
+  const [v, setV] = useState(run ? 0 : target);
   useEffect(() => {
-    const start = performance.now();
-    const a = from.current;
+    if (!m) return;
+    if (!run || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setV(target);
+      return;
+    }
     let raf = 0;
+    const t0 = performance.now();
     const step = (now: number) => {
-      const k = Math.min(1, (now - start) / ms);
-      const e = 1 - Math.pow(1 - k, 3);
-      const cur = a + (target - a) * e;
-      from.current = cur;
-      setV(cur);
+      const k = Math.min(1, (now - t0) / ms);
+      setV(target * (1 - Math.pow(1 - k, 4)));
       if (k < 1) raf = requestAnimationFrame(step);
     };
+    setV(0);
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [target, ms]);
-  return Math.round(v);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, run, ms]);
+  if (!m) return <>{value}</>;
+  return (
+    <>
+      {m[1]}
+      {v.toFixed(dec)}
+      {m[3]}
+    </>
+  );
 }
 
-export function LeakCycle({ steps }: { steps: LeakStep[] }) {
+/** The ring gets thinner step by step: fewer travellers reach a business that misses a step. */
+const WIDTHS = [20, 15, 10.5, 7, 3];
+
+export function LeakCycle({ steps, total, totalText }: { steps: LeakStep[]; total: string; totalText: string }) {
   const n = steps.length;
   const [active, setActive] = useState(0);
   const [auto, setAuto] = useState(true);
+  const [seen, setSeen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
-  const before = (i: number) => (i === 0 ? 100 : steps[i - 1].left);
+  // Play the entrance once, when the cycle first scrolls into view.
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof IntersectionObserver === "undefined") return setSeen(true);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const st = steps[active];
-  const lost = before(active) - st.left;
-  const lostPct = Math.round((lost / before(active)) * 100);
-  const shown = useTween(st.left);
 
   // Step through on its own while on screen, until the visitor takes over.
   useEffect(() => {
@@ -81,7 +111,7 @@ export function LeakCycle({ steps }: { steps: LeakStep[] }) {
     const io = new IntersectionObserver(
       ([e]) => {
         window.clearInterval(timer);
-        if (e.isIntersecting) timer = window.setInterval(() => setActive((a) => (a + 1) % n), 3600);
+        if (e.isIntersecting) timer = window.setInterval(() => setActive((a) => (a + 1) % n), 4600);
       },
       { threshold: 0.35 },
     );
@@ -98,7 +128,7 @@ export function LeakCycle({ steps }: { steps: LeakStep[] }) {
   };
 
   return (
-    <div className="lc island" ref={root}>
+    <div className={"lc island" + (seen ? " in" : "") + (auto ? " auto" : "")} ref={root}>
       <div className="lc-ring">
         <svg className="lc-svg" viewBox={`${-O} ${-O} ${SIZE} ${SIZE}`} aria-hidden="true">
           <defs>
@@ -111,17 +141,21 @@ export function LeakCycle({ steps }: { steps: LeakStep[] }) {
               <stop offset="1" stopColor="rgba(26,86,219,0)" />
             </radialGradient>
           </defs>
-          <circle cx={C} cy={C} r={R - 18} fill="url(#lcCore)" />
+          <circle className="lc-glow" cx={C} cy={C} r={R - 18} fill="url(#lcCore)" />
+          <g className="lc-orbit">
+            <circle cx={C} cy={C} r={R + 92} fill="none" />
+          </g>
+          <g className="lc-orbit r2">
+            <circle cx={C} cy={C} r={R - 34} fill="none" />
+          </g>
           {steps.map((s, i) => {
-            const a1 = ang(i, n) + GAP;
-            const a2 = ang(i + 1, n) - GAP;
             const last = i === n - 1;
-            const d = arc(a1, a2, R);
-            const w = width(s.left);
+            const d = arc(ang(i, n) + GAP, ang(i + 1, n) - GAP, R);
+            const w = WIDTHS[i] ?? 3;
             const on = i < active || (i === active && !last) ? " on" : "";
             return (
-              <g key={s.t} className={"lc-seg" + (last ? " back" : "") + on}>
-                <path id={"lcp" + i} d={d} fill="none" strokeWidth={last ? 3 : w} strokeLinecap="round" />
+              <g key={s.t} className={"lc-seg" + (last ? " back" : "") + on} style={{ ["--i" as string]: i }}>
+                <path className="lc-draw" d={d} fill="none" strokeWidth={last ? 3 : w} strokeLinecap="round" pathLength={last ? undefined : 1} />
                 {!last &&
                   [0, 0.5].map((b) => (
                     <circle key={b} className="lc-dot" r={Math.max(1.6, w / 4)}>
@@ -131,14 +165,12 @@ export function LeakCycle({ steps }: { steps: LeakStep[] }) {
               </g>
             );
           })}
-          {/* the way back: happy guests tell friends */}
           <path id="lcBackText" d={arc(ang(n - 1, n) + GAP, ang(n, n) - GAP, R + 26)} fill="none" />
           <text className="lc-back-t">
             <textPath href="#lcBackText" startOffset="50%" textAnchor="middle">
               Guests tell friends
             </textPath>
           </text>
-          {/* leaks: travellers lost at each step */}
           {steps.map((s, i) => {
             const a = ang(i, n) + 22;
             const [x1, y1] = pt(a, R + 14);
@@ -154,34 +186,34 @@ export function LeakCycle({ steps }: { steps: LeakStep[] }) {
           })}
         </svg>
 
-        <div className="lc-core" aria-live="off">
-          <span className="lc-k">{active === n - 1 ? "book with you" : "still with you"}</span>
-          <span className="lc-n d">{shown}</span>
-          <span className="lc-of">of 100 travellers</span>
+        <div className="lc-core">
+          <span className="lc-n d">
+            <CountUp value={total} run={seen} ms={1800} />
+          </span>
+          <span className="lc-of">{totalText}</span>
         </div>
 
         {steps.map((s, i) => {
           const a = ang(i, n);
           const [x, y] = pt(a, R);
           const [lx, ly] = pt(a, R + 68);
-          const drop = Math.round(((before(i) - s.left) / before(i)) * 100);
           return (
             <div key={s.t}>
               <button
                 type="button"
                 className={"lc-node" + (i === active ? " on" : "") + (i < active ? " done" : "")}
-                style={{ left: pct(x) + "%", top: pct(y) + "%" }}
+                style={{ left: pct(x) + "%", top: pct(y) + "%", ["--i" as string]: i }}
                 onClick={() => pick(i)}
                 aria-pressed={i === active}
-                aria-label={`${s.t}: ${drop}% of travellers lost here`}
+                aria-label={`${s.t}: ${s.reason}`}
               >
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d={s.d} />
                 </svg>
               </button>
-              <span className={"lc-lab" + (i === active ? " on" : "")} style={{ left: pct(lx) + "%", top: pct(ly) + "%" }} aria-hidden="true">
+              <span className={"lc-lab" + (i === active ? " on" : "")} style={{ left: pct(lx) + "%", top: pct(ly) + "%", ["--i" as string]: i }} aria-hidden="true">
                 <b>{s.t}</b>
-                <em>−{drop}%</em>
+                <em>{s.stat}</em>
               </span>
             </div>
           );
@@ -190,7 +222,9 @@ export function LeakCycle({ steps }: { steps: LeakStep[] }) {
 
       <div className="lc-panel">
         <div className="lc-step">
-          <span>Step {active + 1} of {n}</span>
+          <span>
+            Step {active + 1} of {n}: {st.t}
+          </span>
           <span className="lc-ctl">
             <button type="button" onClick={() => pick(active - 1)} aria-label="Previous step">
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
@@ -201,13 +235,27 @@ export function LeakCycle({ steps }: { steps: LeakStep[] }) {
           </span>
         </div>
         <div className="lc-body" key={active}>
-          <h3 className="h3">{st.t}</h3>
           <p className="lc-q">{st.q}</p>
-          <div className="lc-loss">
-            <span className="lc-big d">−{lostPct}%</span>
+          <p className="lc-why">
+            <span>No booking because</span>
+            <strong className="d" aria-label={st.reason}>
+              {st.reason.split(" ").map((w, k) => (
+                <span key={k} aria-hidden="true" style={{ ["--w" as string]: k }}>
+                  {w}{" "}
+                </span>
+              ))}
+            </strong>
+          </p>
+          <div className="lc-stat">
+            <span className="lc-big d">
+              <CountUp value={st.stat} run={seen} ms={900} />
+            </span>
             <span>
-              <b>{lost} of {before(active)} travellers lost here</b>
-              <span>{st.lose}</span>
+              <b>{st.statText}</b>
+              {st.est && <span>{st.est}</span>}
+              <a href={st.src.url} target="_blank" rel="noopener noreferrer">
+                Source: {st.src.name}
+              </a>
             </span>
           </div>
           <p className="lc-fix">
@@ -220,7 +268,9 @@ export function LeakCycle({ steps }: { steps: LeakStep[] }) {
         </div>
         <div className="lc-dots" role="group" aria-label="Choose a step">
           {steps.map((s, i) => (
-            <button key={s.t} type="button" className={i === active ? "on" : ""} onClick={() => pick(i)} aria-label={s.t} aria-pressed={i === active} />
+            <button key={s.t + (i === active ? active : "")} type="button" className={i === active ? "on" : i < active ? "done" : ""} onClick={() => pick(i)} aria-label={s.t} aria-pressed={i === active}>
+              <i />
+            </button>
           ))}
         </div>
       </div>

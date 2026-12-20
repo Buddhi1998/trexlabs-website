@@ -14,13 +14,16 @@ export type PhoneCheck = { ok: true; value: string } | { ok: false; msg: string 
  * Accepts international numbers (+44 7700 900123, 0044…) and Sri Lankan local numbers (077 459 7060).
  * Returns the number in +country format so the team can tap it to call or WhatsApp.
  */
-export function checkPhone(raw: string): PhoneCheck {
+export function checkPhone(raw: string, prefix = ""): PhoneCheck {
   const s = raw.trim();
   if (!s) return { ok: false, msg: "Please add your WhatsApp or phone number so we can reach you." };
   if (/[^\d\s+().-]/.test(s)) return { ok: false, msg: "Use numbers only, for example +94 77 123 4567." };
   let d = s.replace(/[\s().-]/g, "");
+  if (/^\+\d{1,4}$/.test(d)) return { ok: false, msg: "Please add your number after the country code." };
   if (d.indexOf("+") > 0 || (d.match(/\+/g) || []).length > 1) return { ok: false, msg: "The + goes only at the start, for example +94 77 123 4567." };
   if (d.startsWith("00")) d = "+" + d.slice(2);
+  // "+94 077…": the local 0 isn't dialled after the country code (Italy, +39, keeps it).
+  if (prefix && prefix !== "+39" && d.startsWith(prefix + "0")) d = prefix + d.slice(prefix.length + 1);
   if (!d.startsWith("+")) {
     // Sri Lankan local format: 0 + 9 digits, mobiles start 07.
     if (/^0\d{9}$/.test(d)) d = "+94" + d.slice(1);

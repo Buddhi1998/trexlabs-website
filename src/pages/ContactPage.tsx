@@ -4,7 +4,8 @@ import { Split } from "../components/Split";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { checkEmail, checkPhone, sendQuote } from "../lib/quote";
-import { useRegion } from "../lib/region";
+import { allCountries, useRegion } from "../lib/region";
+import { DIAL } from "../data/dialCodes";
 import { CONTACT } from "../data/company";
 import { WaIcon } from "../components/WhatsAppButton";
 import { VisitOffice, OverseasNote } from "../sections/Trust";
@@ -27,18 +28,47 @@ function QuoteForm() {
       if (sel) sel.value = "Salon, spa or beauty";
     }
   }, [pre]);
-  // Fill in the visitor's country from their region, unless they've typed one already.
+  // Country picker: starts on the visitor's country (from their region) and sets the phone's country code.
+  const [country, setCountry] = useState("");
+  // Country names come from the browser, so the list is filled in once the page is running (keeps the prebuilt page identical).
+  const [listReady, setListReady] = useState(false);
+  useEffect(() => setListReady(true), []);
+  const countryTouched = useRef(false);
+  const autoPrefix = useRef("");
+  const prefix = country && DIAL[country] ? `+${DIAL[country]}` : "";
+
+  /** Puts the chosen country's code at the start of the phone number, without touching a number they typed themselves. */
+  const applyPrefix = (code: string) => {
+    const el = form.current?.querySelector<HTMLInputElement>("#w");
+    const dial = DIAL[code];
+    if (!el || !dial) return;
+    const next = `+${dial} `;
+    const cur = el.value.trim();
+    const prev = autoPrefix.current.trim();
+    if (!cur || cur === prev) el.value = next;
+    else if (prev && cur.startsWith(prev)) el.value = next + cur.slice(prev.length).trimStart();
+    else return; // their own number with its own code: leave it
+    autoPrefix.current = next;
+    setErrs((o) => ({ ...o, phone: undefined }));
+  };
+
   const region = useRegion();
   useEffect(() => {
-    const c = form.current?.querySelector<HTMLInputElement>("#ct");
-    if (c && region && region.code !== "INTL" && (!c.value || c.dataset.auto === "1")) {
-      c.value = region.name;
-      c.dataset.auto = "1";
-    }
+    if (!region || region.code === "INTL" || countryTouched.current) return;
+    setCountry(region.code);
+    applyPrefix(region.code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [region]);
+
+  const pickCountry = (code: string) => {
+    countryTouched.current = true;
+    setCountry(code);
+    applyPrefix(code);
+  };
   type Errs = Partial<Record<"name" | "email" | "phone", string>>;
   const [errs, setErrs] = useState<Errs>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [waOpened, setWaOpened] = useState(false);
   const [sentName, setSentName] = useState("");
   const [waText, setWaText] = useState("");
 
@@ -46,12 +76,12 @@ function QuoteForm() {
   const read = () => {
     const d = new FormData(form.current!);
     const v = (k: string) => String(d.get(k) ?? "").trim();
-    const phone = checkPhone(v("phone"));
+    const phone = checkPhone(v("phone"), prefix);
     const fields: Record<string, string> = {
       Name: v("name"),
       Email: v("email"),
       "WhatsApp / phone": phone.ok ? phone.value : v("phone"),
-      Country: v("country"),
+      Country: allCountries().find((c) => c.code === v("country"))?.name ?? "",
       Business: v("company"),
       "Business type": v("type"),
       "Interested in": d.getAll("service").map(String).filter(Boolean).join(", "),
@@ -95,7 +125,9 @@ function QuoteForm() {
   /** Sends what's typed as a WhatsApp message, for visitors who'd rather chat than wait for email. */
   const sendOnWhatsApp = () => {
     if (!validate(false)) return;
+    const { fields } = read();
     window.open(CONTACT.whatsappChat(waMessage()), "_blank", "noopener,noreferrer");
+    track("generate_lead", { form: "quote_whatsapp", country: fields.Country || "", business_type: fields["Business type"] || "" });
   };
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -110,7 +142,13 @@ function QuoteForm() {
     setSentName(fields.Name.split(" ")[0]);
     setStatus(ok ? "sent" : "failed");
     // No names, emails or phone numbers go to Google: only the country and business type.
-    if (ok) track("generate_lead", { form: "quote", country: fields.Country || "", business_type: fields["Business type"] || "" });
+    track("generate_lead", { form: ok ? "quote" : "quote_whatsapp", country: fields.Country || "", business_type: fields["Business type"] || "" });
+    if (!ok) {
+      // Email didn't go through: hand the same details to WhatsApp so the request isn't lost.
+      const w = window.open(CONTACT.whatsappChat(waMessage()), "_blank");
+      if (w) w.opener = null;
+      setWaOpened(!!w);
+    }
   };
 
   const err = (k: keyof Errs) =>
@@ -144,6 +182,28 @@ function QuoteForm() {
       </div>
     );
 
+  if (status === "failed")
+    return (
+      <div id="quote" className="glass col quote-form quote-done" style={{ borderRadius: "32px", padding: "clamp(26px,4vw,48px)", gap: "18px", scrollMarginTop: "96px" }} role="status">
+        <span className="qd-ico wa" aria-hidden="true">
+          <WaIcon size={30} />
+        </span>
+        <h2 className="h3">{sentName ? `${sentName}, one` : "One"} tap and your request is with us.</h2>
+        <p className="lead" style={{ fontSize: "17px" }}>
+          {waOpened
+            ? "We’ve opened WhatsApp with your details already written. Just press send and our team will reply there."
+            : "Our email form isn’t answering right now, so we’ve put your details into a WhatsApp message instead. Press the button and then send."}
+        </p>
+        <a className="btn wa-btn" href={CONTACT.whatsappChat(waText)} target="_blank" rel="noopener noreferrer">
+          <WaIcon size={20} /> {waOpened ? "Open WhatsApp again" : "Send on WhatsApp"}
+        </a>
+        <p className="small">
+          Or email <a className="link" href="mailto:info@trexlabs.net">info@trexlabs.net</a> or call <a className="link" href={CONTACT.callHref}>{CONTACT.mobile}</a>.{" "}
+          <button type="button" className="link" onClick={() => setStatus("idle")}>Back to the form</button>
+        </p>
+      </div>
+    );
+
   return (
     <form ref={form} id="quote" className="glass col quote-form" onSubmit={onSubmit} noValidate style={{ borderRadius: "32px", padding: "clamp(22px,4vw,44px)", gap: "20px", scrollMarginTop: "96px" }} data-r="scale" data-d=".2" aria-label="Get a free quote">
       <div className="col" style={{ gap: "8px" }}>
@@ -172,11 +232,11 @@ function QuoteForm() {
             type="tel"
             autoComplete="tel"
             inputMode="tel"
-            placeholder="+94 77 123 4567"
+            placeholder={prefix ? `${prefix} your number` : "+94 77 123 4567"}
             required
             {...errProps("phone")}
             onBlur={(e) => {
-              const c = checkPhone(e.currentTarget.value);
+              const c = checkPhone(e.currentTarget.value, prefix);
               if (e.currentTarget.value.trim() && !c.ok) setErrs((o) => ({ ...o, phone: c.msg }));
             }}
           />
@@ -184,7 +244,15 @@ function QuoteForm() {
         </div>
         <div className="field">
           <label htmlFor="ct">Country</label>
-          <input id="ct" name="country" autoComplete="country-name" onInput={(e) => (e.currentTarget.dataset.auto = "0")} />
+          <select id="ct" name="country" autoComplete="country" value={country} onChange={(e) => pickCountry(e.currentTarget.value)}>
+            <option value="">Choose your country</option>
+            {listReady &&
+              allCountries().map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.name + (DIAL[c.code] ? ` (+${DIAL[c.code]})` : "")}
+                </option>
+              ))}
+          </select>
         </div>
       </div>
       <div className="grid2" style={{ gap: "16px" }}>
@@ -252,10 +320,8 @@ function QuoteForm() {
       <button className="btn wa-btn" type="button" onClick={sendOnWhatsApp}>
         <WaIcon size={20} /> Send this on WhatsApp
       </button>
-      <p className={"small form-note" + (status === "failed" ? " bad" : "")} aria-live="polite">
-        {status === "failed"
-          ? "Sorry, we couldn’t send this by email just now. Please tap “Send this on WhatsApp” above, or email info@trexlabs.net. Nothing you typed was lost."
-          : Object.values(errs).some(Boolean)
+      <p className="small form-note" aria-live="polite">
+        {Object.values(errs).some(Boolean)
             ? "Please fix the highlighted fields."
             : "We reply within one working day. Your details are only used to answer you."}
       </p>
