@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Split } from "../components/Split";
 import { Arrow } from "../components/Icon";
-import { asset } from "../lib/asset";
+import { asset, srcSet } from "../lib/asset";
 import { CLIENTS } from "../data/clients";
 import type { Tone } from "../lib/types";
 
@@ -191,7 +191,7 @@ export function ClientBase({ tone }: { tone: Tone }) {
                   const logo = logoFor(c);
                   return (
                     <span key={c} className="iw-chip">
-                      {logo ? <img src={asset(`clients/${logo}`)} alt="" loading="lazy" /> : <i aria-hidden="true">{c[0]}</i>}
+                      {logo ? <img src={asset(`clients/${logo}`)} srcSet={srcSet(`clients/${logo}`)} sizes="(max-width: 560px) 34vw, 172px" alt="" loading="lazy" /> : <i aria-hidden="true">{c[0]}</i>}
                       {c}
                     </span>
                   );

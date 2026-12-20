@@ -178,6 +178,12 @@ function Footer() {
           </div>
         </div>
         <BigWord />
+        <p className="foot-xmas xmas-only">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.6 6.3L21 9.2l-4.9 4.3L17.6 20 12 16.6 6.4 20l1.5-6.5L3 9.2l6.4-.9z" />
+          </svg>
+          Merry Christmas and a happy 2027 from all of us at Trex Labs.
+        </p>
         <div className="foot-bar">
           <span className="small">© 2026 Trex Labs (Pvt) Ltd. Registered in Sri Lanka, {CONTACT.regNo}.</span>
           <span className="foot-links">

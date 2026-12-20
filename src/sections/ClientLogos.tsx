@@ -1,10 +1,10 @@
 import { CLIENTS, CLIENTS_MORE, type Client } from "../data/clients";
-import { asset } from "../lib/asset";
+import { asset, srcSet } from "../lib/asset";
 
 function Plate({ c, eager }: { c: Client; eager?: boolean }) {
   return (
     <span className={"cl-plate" + (c.plate ? " brand" : "")} style={c.plate ? { background: c.plate } : undefined} title={c.name}>
-      <img src={asset(`clients/${c.logo}`)} alt={c.name} loading={eager ? undefined : "lazy"} decoding="async" draggable="false" />
+      <img src={asset(`clients/${c.logo}`)} srcSet={srcSet(`clients/${c.logo}`)} sizes="(max-width: 560px) 34vw, 172px" alt={c.name} loading={eager ? undefined : "lazy"} decoding="async" draggable="false" />
     </span>
   );
 }

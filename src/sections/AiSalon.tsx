@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Split } from "../components/Split";
 import { Arrow } from "../components/Icon";
-import { asset } from "../lib/asset";
+import { asset, srcSet } from "../lib/asset";
 import type { Tone } from "../lib/types";
 
 const AI = [
@@ -57,7 +57,7 @@ export function AiSalon({ tone }: { tone: Tone }) {
             <div className="as-ai">
               {AI.map((a) => (
                 <div className="col" style={{ gap: "8px" }} key={a.n}>
-                  <img src={asset(a.img)} alt={a.n} loading="lazy" />
+                  <img src={asset(a.img)} srcSet={srcSet(a.img)} sizes="(max-width: 560px) 44vw, 150px" alt={a.n} loading="lazy" />
                   <span className="h4" style={{ fontSize: "15px" }}>{a.n}</span>
                   <span className="small" style={{ fontSize: "12.5px", marginTop: "-4px" }}>{a.d}</span>
                 </div>

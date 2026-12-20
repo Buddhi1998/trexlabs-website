@@ -8,7 +8,7 @@ import { inText, useRegion } from "../lib/region";
 
 /** Live client sites anyone can open and test. */
 const LIVE = [
-  { name: "Ceylon Loop", href: "http://ceylonloop.lk/", what: "Transfers, safaris and tours" },
+  { name: "Ceylon Loop", href: "https://www.ceylonloop.lk/", what: "Transfers, safaris and tours" },
   { name: "Fast Track Travels", href: "https://fasttracktravels.lk", what: "Tour packages and fleet" },
   { name: "Roll Trips Tours", href: "https://rolltriptours.com", what: "Private guided tours" },
   { name: "Seth Arana Ayurveda", href: "https://setharana.com", what: "Ayurveda wellness" },

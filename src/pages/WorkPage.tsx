@@ -70,7 +70,7 @@ function ProjectGrid() {
         </div>
         <div className="grid2" style={{ marginTop: "48px", rowGap: "64px" }}>
           <div className={shown("tourism")} data-cat="tourism" data-r="" data-d="0.0">
-            <a href="http://ceylonloop.lk/" target="_blank" rel="noopener noreferrer" className="proj col" style={{ gap: "16px" }} data-tilt="5">
+            <a href="https://www.ceylonloop.lk/" target="_blank" rel="noopener noreferrer" className="proj col" style={{ gap: "16px" }} data-tilt="5">
               <div className="shot">
                 <img src={asset("cut/proj-01-ceylon-loop.webp")} alt="Ceylon Loop website shown on laptop and phone" loading="lazy" draggable="false" />
               </div>

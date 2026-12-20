@@ -3,6 +3,7 @@ import { asset } from "../lib/asset";
 import { GlobeLazy } from "../components/GlobeLazy";
 import { Scrub } from "../components/Scrub";
 import { Split } from "../components/Split";
+import { Snow } from "../components/Snow";
 import { Testimonials } from "../components/Testimonials";
 import { FaqSection } from "../components/FaqSection";
 import { CtaSection } from "../components/CtaSection";
@@ -23,6 +24,7 @@ import { ProofBand, OverseasNote } from "../sections/Trust";
 function Hero() {
   return (
     <section className="hero dark">
+      <Snow />
       <div className="aurora">
         <i />
         <i />
@@ -32,7 +34,21 @@ function Hero() {
       <div className="noise" />
       <div className="wrap hero-grid">
         <div className="col" style={{ gap: "30px", position: "relative", zIndex: "2" }}>
-          <Link to="/tourism-os" className="pill" data-r="" style={{ alignSelf: "flex-start" }}>
+          <Link to="/contact#quote" className="pill pill-xmas xmas-only" data-r="" style={{ alignSelf: "flex-start" }}>
+            <span className="new">
+              <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l2.6 6.3L21 9.2l-4.9 4.3L17.6 20 12 16.6 6.4 20l1.5-6.5L3 9.2l6.4-.9z" />
+              </svg>
+              <span className="nl">Peak season</span>
+            </span>
+            <span>
+              Season’s greetings from <b>Sri Lanka</b>
+            </span>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </Link>
+          <Link to="/tourism-os" className="pill xmas-hide" data-r="" style={{ alignSelf: "flex-start" }}>
             <span className="new">New</span>
             <span>{"Introducing "}<b>Tourism OS</b></span>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -71,7 +87,7 @@ function Hero() {
           </div>
         </div>
         <div className="globe-wrap" data-r="scale" data-d=".2">
-          <GlobeLazy config={{ lat: 14, lon: 70, spin: 0.07, labels: "all", sway: [10, 150] }} label="Rotating globe showing Trex Labs in Sri Lanka connected to clients in the United Kingdom, Australia and New Zealand. Drag to turn it." />
+          <GlobeLazy config={{ lat: 14, lon: 70, spin: 0.07, labels: "all", sway: [10, 150], festive: true }} label="Rotating globe showing Trex Labs in Sri Lanka connected to clients in the United Kingdom, Australia and New Zealand. Drag to turn it." />
           <div className="float glass island hf hf-1" aria-hidden="true">
             <div className="row" style={{ gap: "12px", alignItems: "center" }}>
               <span className="hf-ico" style={{ background: "#25D366" }}>
@@ -1154,7 +1170,7 @@ function SelectedWork() {
         </div>
       </div>
       <div className="hscroll" id="rail" data-drag="" data-autoscroll="" style={{ marginTop: "56px", paddingLeft: "max(var(--pad),calc((100vw - var(--max))/2 + var(--pad)))" }} data-r="">
-        <a href="http://ceylonloop.lk/" target="_blank" rel="noopener noreferrer" className="proj col" style={{ gap: "16px" }} data-tilt="5">
+        <a href="https://www.ceylonloop.lk/" target="_blank" rel="noopener noreferrer" className="proj col" style={{ gap: "16px" }} data-tilt="5">
           <div className="shot">
             <img src={asset("cut/proj-01-ceylon-loop.webp")} alt="Ceylon Loop website shown on laptop and phone" loading="lazy" draggable="false" />
           </div>

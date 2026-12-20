@@ -1,16 +1,23 @@
-import Lenis from "lenis";
+import type Lenis from "lenis";
 
 /**
  * Smooth, eased page scrolling (Lenis) for mouse and trackpad users.
  * Phones and tablets keep their own native scrolling, and it is off for visitors who prefer reduced motion.
  * Inner scroll areas (chat, menus, cookie banner) opt out with data-lenis-prevent.
+ * The library is downloaded only on devices that use it, so phones never load it.
  */
 let lenis: Lenis | null = null;
+let starting = false;
 
 export function startSmoothScroll() {
-  if (lenis || typeof window === "undefined") return;
+  if (lenis || starting || typeof window === "undefined") return;
   if (!matchMedia("(pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  lenis = new Lenis({ duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), wheelMultiplier: 1, smoothWheel: true, anchors: { offset: -80 } });
+  starting = true;
+  void import("lenis").then(({ default: LenisClass }) => run(new LenisClass({ duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), wheelMultiplier: 1, smoothWheel: true, anchors: { offset: -80 } })));
+}
+
+function run(l: Lenis) {
+  lenis = l;
   const raf = (time: number) => {
     lenis?.raf(time);
     requestAnimationFrame(raf);

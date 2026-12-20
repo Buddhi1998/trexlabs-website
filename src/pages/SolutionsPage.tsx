@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { asset } from "../lib/asset";
+import { asset, srcSet } from "../lib/asset";
 import { Split } from "../components/Split";
 import { Process } from "../sections/Process";
 import { CtaSection } from "../components/CtaSection";
@@ -210,12 +210,12 @@ function DigitalMarketing() {
       <div className="wrap split2">
         <div data-r="left">
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: "14px" }} data-tilt="3">
-            <img src={asset("social-02.webp")} alt="" loading="lazy" style={{ borderRadius: "16px", aspectRatio: "1", objectFit: "cover", boxShadow: "0 20px 40px rgba(10,20,48,.15)" }} />
-            <img src={asset("social-04.webp")} alt="" loading="lazy" style={{ borderRadius: "16px", aspectRatio: "1", objectFit: "cover", boxShadow: "0 20px 40px rgba(10,20,48,.15)" }} />
-            <img src={asset("social-06.webp")} alt="" loading="lazy" style={{ borderRadius: "16px", aspectRatio: "1", objectFit: "cover", boxShadow: "0 20px 40px rgba(10,20,48,.15)" }} />
-            <img src={asset("social-08.webp")} alt="" loading="lazy" style={{ borderRadius: "16px", aspectRatio: "1", objectFit: "cover", boxShadow: "0 20px 40px rgba(10,20,48,.15)" }} />
-            <img src={asset("social-10.webp")} alt="" loading="lazy" style={{ borderRadius: "16px", aspectRatio: "1", objectFit: "cover", boxShadow: "0 20px 40px rgba(10,20,48,.15)" }} />
-            <img src={asset("social-12.webp")} alt="" loading="lazy" style={{ borderRadius: "16px", aspectRatio: "1", objectFit: "cover", boxShadow: "0 20px 40px rgba(10,20,48,.15)" }} />
+            <img src={asset("social-02.webp")} srcSet={srcSet("social-02.webp")} sizes="(max-width: 560px) 30vw, 176px" alt="" loading="lazy" style={{ borderRadius: "16px", aspectRatio: "1", objectFit: "cover", boxShadow: "0 20px 40px rgba(10,20,48,.15)" }} />
+            <img src={asset("social-04.webp")} srcSet={srcSet("social-04.webp")} sizes="(max-width: 560px) 30vw, 176px" alt="" loading="lazy" style={{ borderRadius: "16px", aspectRatio: "1", objectFit: "cover", boxShadow: "0 20px 40px rgba(10,20,48,.15)" }} />
+            <img src={asset("social-06.webp")} srcSet={srcSet("social-06.webp")} sizes="(max-width: 560px) 30vw, 176px" alt="" loading="lazy" style={{ borderRadius: "16px", aspectRatio: "1", objectFit: "cover", boxShadow: "0 20px 40px rgba(10,20,48,.15)" }} />
+            <img src={asset("social-08.webp")} srcSet={srcSet("social-08.webp")} sizes="(max-width: 560px) 30vw, 176px" alt="" loading="lazy" style={{ borderRadius: "16px", aspectRatio: "1", objectFit: "cover", boxShadow: "0 20px 40px rgba(10,20,48,.15)" }} />
+            <img src={asset("social-10.webp")} srcSet={srcSet("social-10.webp")} sizes="(max-width: 560px) 30vw, 176px" alt="" loading="lazy" style={{ borderRadius: "16px", aspectRatio: "1", objectFit: "cover", boxShadow: "0 20px 40px rgba(10,20,48,.15)" }} />
+            <img src={asset("social-12.webp")} srcSet={srcSet("social-12.webp")} sizes="(max-width: 560px) 30vw, 176px" alt="" loading="lazy" style={{ borderRadius: "16px", aspectRatio: "1", objectFit: "cover", boxShadow: "0 20px 40px rgba(10,20,48,.15)" }} />
           </div>
         </div>
         <div className="col" style={{ gap: "22px" }}>
@@ -253,7 +253,7 @@ function AiForHospitality() {
         </div>
         <div className="grid4" style={{ marginTop: "56px" }}>
           <div className="dcard spot col" data-tilt="5" style={{ gap: "0" }} data-r="" data-d="0.0">
-            <img src={asset("ai-staygenie.webp")} alt="StayGenie" loading="lazy" style={{ aspectRatio: "1", objectFit: "cover" }} />
+            <img src={asset("ai-staygenie.webp")} srcSet={srcSet("ai-staygenie.webp")} sizes="(max-width: 560px) 92vw, 290px" alt="StayGenie" loading="lazy" style={{ aspectRatio: "1", objectFit: "cover" }} />
             <div className="col" style={{ padding: "24px", gap: "8px" }}>
               <span className="tag">AI hotel booking & concierge app</span>
               <h3 className="h4">StayGenie</h3>
@@ -261,7 +261,7 @@ function AiForHospitality() {
             </div>
           </div>
           <div className="dcard spot col" data-tilt="5" style={{ gap: "0" }} data-r="" data-d="0.08">
-            <img src={asset("ai-conciergecall.webp")} alt="ConciergeCall" loading="lazy" style={{ aspectRatio: "1", objectFit: "cover" }} />
+            <img src={asset("ai-conciergecall.webp")} srcSet={srcSet("ai-conciergecall.webp")} sizes="(max-width: 560px) 92vw, 290px" alt="ConciergeCall" loading="lazy" style={{ aspectRatio: "1", objectFit: "cover" }} />
             <div className="col" style={{ padding: "24px", gap: "8px" }}>
               <span className="tag">AI call agent for hotels & restaurants</span>
               <h3 className="h4">ConciergeCall</h3>
@@ -269,7 +269,7 @@ function AiForHospitality() {
             </div>
           </div>
           <div className="dcard spot col" data-tilt="5" style={{ gap: "0" }} data-r="" data-d="0.16">
-            <img src={asset("ai-talkforge.webp")} alt="TalkForge Studio" loading="lazy" style={{ aspectRatio: "1", objectFit: "cover" }} />
+            <img src={asset("ai-talkforge.webp")} srcSet={srcSet("ai-talkforge.webp")} sizes="(max-width: 560px) 92vw, 290px" alt="TalkForge Studio" loading="lazy" style={{ aspectRatio: "1", objectFit: "cover" }} />
             <div className="col" style={{ padding: "24px", gap: "8px" }}>
               <span className="tag">Visual AI voice agent builder</span>
               <h3 className="h4">TalkForge Studio</h3>
@@ -277,7 +277,7 @@ function AiForHospitality() {
             </div>
           </div>
           <div className="dcard spot col" data-tilt="5" style={{ gap: "0" }} data-r="" data-d="0.24">
-            <img src={asset("ai-askcore.webp")} alt="AskCore" loading="lazy" style={{ aspectRatio: "1", objectFit: "cover" }} />
+            <img src={asset("ai-askcore.webp")} srcSet={srcSet("ai-askcore.webp")} sizes="(max-width: 560px) 92vw, 290px" alt="AskCore" loading="lazy" style={{ aspectRatio: "1", objectFit: "cover" }} />
             <div className="col" style={{ padding: "24px", gap: "8px" }}>
               <span className="tag">Private company knowledge assistant</span>
               <h3 className="h4">AskCore</h3>

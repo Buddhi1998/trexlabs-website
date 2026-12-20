@@ -6,10 +6,9 @@
     <meta name="theme-color" content="#030817" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="color-scheme" content="dark light" />
-    <script>
-      // Pick dark or light mode before the first paint, so the page doesn't flash.
-      (function () { var t; try { t = localStorage.getItem("trex-theme"); } catch (e) {} if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; document.documentElement.dataset.theme = t; })();
-    </script>
+    <!-- Google Analytics ID (from VITE_GA_ID). It loads only after the visitor accepts all cookies. -->
+    <meta name="trex-ga" content="%VITE_GA_ID%" />
+    <script src="/js/boot-head.js"></script>
     <!--head:start-->
     <title>Trex Labs · Tourism Websites, AI & Tourism OS for Sri Lanka Travel Businesses</title>
     <meta name="description" content="Trex Labs builds tourism websites, booking systems, AI assistants and Tourism OS for Sri Lankan tour operators, DMCs, hotels and travel agencies — more inquiries, more direct bookings." />
@@ -31,27 +30,6 @@
     <meta name="format-detection" content="telephone=no" />
     <!-- Google Search Console: set VITE_GSC_ID in .env to the verification content value. -->
     <meta name="google-site-verification" content="%VITE_GSC_ID%" />
-    <script>
-      // Google Analytics (GA4). Loads only when VITE_GA_ID is set in .env AND the visitor chose
-      // "Accept all" in the cookie banner (stored as trex-consent = all). The banner calls trexLoadGA().
-      (function () {
-        var id = "%VITE_GA_ID%", loaded = false;
-        window.trexLoadGA = function () {
-          if (loaded || !id || id.indexOf("%") !== -1) return;
-          loaded = true;
-          var s = document.createElement("script");
-          s.async = true;
-          s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
-          document.head.appendChild(s);
-          window.dataLayer = window.dataLayer || [];
-          function gtag() { window.dataLayer.push(arguments); }
-          window.gtag = gtag;
-          gtag("js", new Date());
-          gtag("config", id, { anonymize_ip: true });
-        };
-        try { if (localStorage.getItem("trex-consent") === "all") window.trexLoadGA(); } catch (e) {}
-      })();
-    </script>
     <style>
       #preload{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#01040D;color:#fff;transition:clip-path .85s cubic-bezier(.7,0,.2,1),opacity .6s ease .25s;clip-path:inset(0 0 0 0)}
       #preload.out{clip-path:inset(0 0 100% 0);opacity:0}
@@ -85,36 +63,7 @@
         <p class="pl-k">Loading experience</p>
       </div>
     </div>
-    <script>
-      (function () {
-        var el = document.getElementById("preload"), seen = false;
-        try { seen = sessionStorage.getItem("trex-seen") === "1"; sessionStorage.setItem("trex-seen", "1"); } catch (e) {}
-        if (!el) return;
-        if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.remove(); return; }
-        document.documentElement.classList.add("pl-on");
-        var t0 = Date.now(), done = false;
-        function hide() {
-          if (done) return; done = true;
-          var wait = Math.max(0, 750 - (Date.now() - t0));
-          setTimeout(function () {
-            el.classList.add("out");
-            document.documentElement.classList.remove("pl-on");
-            setTimeout(function () { el.remove(); }, 900);
-          }, wait);
-        }
-        if (document.readyState === "complete") hide(); else addEventListener("load", hide);
-        setTimeout(hide, 1600);
-      })();
-    </script>
-    <script>
-      // Prebuilt pages: colour the sections for dark/light mode before the first paint (same rule as src/lib/theme.ts).
-      (function () { var th = document.documentElement.dataset.theme, prev = null, run = -1;
-        document.querySelectorAll("main>section").forEach(function (el) { var o = el.className; el.dataset.orig = o;
-          if (el.dataset.fixed) { prev = null; return; } var m = o.match(/\b(dark|light|mist)\b/), t = m ? m[1] : "";
-          var base = o.replace(/\b(dark|light|mist|alt)\b/g, "").replace(/\s+/g, " ").trim();
-          if (t !== prev) { run++; prev = t; } el.className = (base + " " + (th === "dark" ? (run % 2 ? "dark alt" : "dark") : (run % 2 ? "mist" : "light"))).trim(); });
-        var f = document.querySelector("footer.foot"); if (f) f.className = f.className.replace(/\b(dark|light)\b/g, "").trim() + " " + th; })();
-    </script>
+    <script src="/js/boot-body.js"></script>
     <!-- Static fallback for crawlers that do not run JavaScript (AI answer engines, bots):
          the core offering, navigation and contact details stay crawlable without JS. -->
     <noscript>

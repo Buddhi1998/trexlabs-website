@@ -1,0 +1,5 @@
+# Found a security problem on trexlabs.net? Please tell us privately first.
+Contact: mailto:info@trexlabs.net
+Expires: 2027-12-19T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://trexlabs.net/.well-known/security.txt

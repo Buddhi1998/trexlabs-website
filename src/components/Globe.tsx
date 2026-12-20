@@ -1,6 +1,44 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import * as THREE from "three";
+import { useEffect, useRef, useState } from "react";
+import {
+  ACESFilmicToneMapping,
+  AdditiveBlending,
+  BackSide,
+  BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
+  CatmullRomCurve3,
+  CircleGeometry,
+  Clock,
+  Color,
+  ConeGeometry,
+  CylinderGeometry,
+  DirectionalLight,
+  DoubleSide,
+  Float32BufferAttribute,
+  Group,
+  HemisphereLight,
+  LatheGeometry,
+  LineBasicMaterial,
+  LineSegments,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  Matrix4,
+  NormalBlending,
+  PerspectiveCamera,
+  Points,
+  Quaternion,
+  RingGeometry,
+  Scene,
+  ShaderMaterial,
+  SphereGeometry,
+  SRGBColorSpace,
+  TorusGeometry,
+  TubeGeometry,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from "three";
 import { LAND } from "../data/land";
 import { HUB, MARKETS, type Market } from "../data/markets";
 import { clamp, prefersReducedMotion } from "../lib/motion";
@@ -28,6 +66,8 @@ export type GlobeConfig = {
   markets?: Market[];
   hub?: Market;
   light?: boolean;
+  /** Christmas extras (Santa hat, snowman, presents on the arcs). Shown only while html.xmas is set. */
+  festive?: boolean;
 };
 
 type Props = {
@@ -38,10 +78,10 @@ type Props = {
 
 const D2R = Math.PI / 180;
 const C = {
-  cyan: new THREE.Color("#12E2F0"),
-  blue: new THREE.Color("#1A56DB"),
-  coral: new THREE.Color("#FF6B4A"),
-  ice: new THREE.Color("#8AF6FF"),
+  cyan: new Color("#12E2F0"),
+  blue: new Color("#1A56DB"),
+  coral: new Color("#FF6B4A"),
+  ice: new Color("#8AF6FF"),
 };
 
 /** Colours for a globe on a dark section and on a light one (light mode, or light sections). */
@@ -54,18 +94,18 @@ type Pal = (typeof PALETTE)["dark"];
 /** Unit vector for a lat/lon in degrees; lon 0 faces +z (the camera at rest). */
 function vec(lat: number, lon: number, r = 1) {
   const la = lat * D2R, lo = lon * D2R;
-  return new THREE.Vector3(Math.cos(la) * Math.sin(lo) * r, Math.sin(la) * r, Math.cos(la) * Math.cos(lo) * r);
+  return new Vector3(Math.cos(la) * Math.sin(lo) * r, Math.sin(la) * r, Math.cos(la) * Math.cos(lo) * r);
 }
 
 /** Great-circle arc that lifts off the surface, like a flight path. */
 function arcPoints(a: Market, b: Market, n = 72) {
   const A = vec(a.lat, a.lon), B = vec(b.lat, b.lon);
   const d = A.angleTo(B);
-  const pts: THREE.Vector3[] = [];
+  const pts: Vector3[] = [];
   for (let i = 0; i <= n; i++) {
     const t = i / n;
-    const p = new THREE.Vector3().copy(A).multiplyScalar(Math.sin((1 - t) * d) / Math.sin(d))
-      .add(new THREE.Vector3().copy(B).multiplyScalar(Math.sin(t * d) / Math.sin(d)));
+    const p = new Vector3().copy(A).multiplyScalar(Math.sin((1 - t) * d) / Math.sin(d))
+      .add(new Vector3().copy(B).multiplyScalar(Math.sin(t * d) / Math.sin(d)));
     p.normalize().multiplyScalar(1 + Math.sin(Math.PI * t) * (0.08 + d * 0.09));
     pts.push(p);
   }
@@ -144,298 +184,304 @@ void main(){
 }`;
 
 /* ---------- scene parts ---------- */
+/*
+ * Built with plain three.js (named imports, so only the parts used are shipped). The scene, colours and timing
+ * are the same as the earlier React Three Fiber version, including its renderer defaults (ACES tone mapping,
+ * sRGB output, transparent background).
+ */
 
-function useDotTexture() {
-  return useMemo(() => {
-    const geo = new THREE.BufferGeometry();
-    const pos = new Float32Array((LAND.length / 2) * 3);
-    for (let i = 0; i < LAND.length / 2; i++) {
-      const v = vec(LAND[2 * i] / 10, LAND[2 * i + 1] / 10, 1.004);
-      pos.set([v.x, v.y, v.z], i * 3);
-    }
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    return geo;
-  }, []);
+type Tick = (t: number) => void;
+type Ctx = { camera: PerspectiveCamera; size: { width: number; height: number }; layer: HTMLElement; pxRatio: number };
+
+function landDots() {
+  const geo = new BufferGeometry();
+  const pos = new Float32Array((LAND.length / 2) * 3);
+  for (let i = 0; i < LAND.length / 2; i++) {
+    const v = vec(LAND[2 * i] / 10, LAND[2 * i + 1] / 10, 1.004);
+    pos.set([v.x, v.y, v.z], i * 3);
+  }
+  geo.setAttribute("position", new BufferAttribute(pos, 3));
+  return geo;
 }
 
-function Graticule({ pal }: { pal: Pal }) {
-  const geo = useMemo(() => {
-    const pts: number[] = [];
-    const push = (a: THREE.Vector3, b: THREE.Vector3) => pts.push(a.x, a.y, a.z, b.x, b.y, b.z);
-    for (let la = -60; la <= 60; la += 30)
-      for (let lo = -180; lo < 180; lo += 4) push(vec(la, lo, 1.002), vec(la, lo + 4, 1.002));
-    for (let lo = -180; lo < 180; lo += 30)
-      for (let la = -80; la < 80; la += 4) push(vec(la, lo, 1.002), vec(la + 4, lo, 1.002));
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-    return g;
-  }, []);
-  return (
-    <lineSegments geometry={geo}>
-      <lineBasicMaterial color={pal.grid} transparent opacity={pal.gridA} depthWrite={false} />
-    </lineSegments>
-  );
+function graticule(pal: Pal, bag: Bag) {
+  const pts: number[] = [];
+  const push = (a: Vector3, b: Vector3) => pts.push(a.x, a.y, a.z, b.x, b.y, b.z);
+  for (let la = -60; la <= 60; la += 30) for (let lo = -180; lo < 180; lo += 4) push(vec(la, lo, 1.002), vec(la, lo + 4, 1.002));
+  for (let lo = -180; lo < 180; lo += 30) for (let la = -80; la < 80; la += 4) push(vec(la, lo, 1.002), vec(la + 4, lo, 1.002));
+  const g = bag(new BufferGeometry());
+  g.setAttribute("position", new Float32BufferAttribute(pts, 3));
+  return new LineSegments(g, bag(new LineBasicMaterial({ color: pal.grid, transparent: true, opacity: pal.gridA, depthWrite: false })));
 }
 
-function Arc({ from, to, index, focused, pal }: { from: Market; to: Market; index: number; focused: boolean; pal: Pal }) {
-  const { curve, tube, pulseTube } = useMemo(() => {
-    const c = new THREE.CatmullRomCurve3(arcPoints(from, to));
-    return {
-      curve: c,
-      tube: new THREE.TubeGeometry(c, 96, 0.0045, 6, false),
-      pulseTube: new THREE.TubeGeometry(c, 160, 0.009, 8, false),
-    };
-  }, [from, to]);
-  const pulseMat = useRef<THREE.ShaderMaterial>(null);
-  const head = useRef<THREE.Mesh>(null);
-  const baseMat = useRef<THREE.MeshBasicMaterial>(null);
-  const uniforms = useMemo(
-    () => ({ uPhase: { value: 0 }, uHead: { value: C.ice.clone() }, uTail: { value: C.coral.clone() } }),
-    [],
+type Bag = <T extends { dispose(): void }>(x: T) => T;
+
+function arc(from: Market, to: Market, index: number, focused: boolean, pal: Pal, bag: Bag, ticks: Tick[], festive = false) {
+  const curve = new CatmullRomCurve3(arcPoints(from, to));
+  const group = new Group();
+  const baseMat = bag(new MeshBasicMaterial({ color: C.cyan, transparent: true, opacity: 0.38, depthWrite: false }));
+  group.add(new Mesh(bag(new TubeGeometry(curve, 96, 0.0045, 6, false)), baseMat));
+  const uniforms = { uPhase: { value: 0 }, uHead: { value: C.ice.clone() }, uTail: { value: C.coral.clone() } };
+  uniforms.uHead.value.set(pal === PALETTE.light ? "#1A56DB" : C.ice);
+  const pulseMat = bag(
+    new ShaderMaterial({
+      vertexShader: pulseVert,
+      fragmentShader: pulseFrag,
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: pal === PALETTE.light ? NormalBlending : AdditiveBlending,
+    }),
   );
-  useEffect(() => {
-    uniforms.uHead.value.set(pal === PALETTE.light ? "#1A56DB" : C.ice);
-  }, [pal, uniforms]);
-  useFrame(({ clock }) => {
-    const ph = (clock.elapsedTime * 0.35 + index * 0.27) % 1.3;
-    if (pulseMat.current) pulseMat.current.uniforms.uPhase.value = ph;
-    if (head.current) {
-      head.current.visible = ph < 1;
-      if (ph < 1) head.current.position.copy(curve.getPointAt(clamp(ph, 0, 1)));
-    }
-    if (baseMat.current) {
-      baseMat.current.color.set(focused ? C.coral : pal.arc);
-      baseMat.current.opacity = focused ? 0.9 : 0.38;
-    }
+  group.add(new Mesh(bag(new TubeGeometry(curve, 160, 0.009, 8, false)), pulseMat));
+  const head = festive ? gift(bag) : new Mesh(bag(new SphereGeometry(0.014, 12, 12)), bag(new MeshBasicMaterial({ color: "#ffffff" })));
+  group.add(head);
+  ticks.push((t) => {
+    const ph = (t * 0.35 + index * 0.27) % 1.3;
+    uniforms.uPhase.value = ph;
+    head.visible = ph < 1;
+    if (ph < 1) head.position.copy(curve.getPointAt(clamp(ph, 0, 1)));
+    if (festive) head.rotation.set(t * 1.7 + index, t * 2.3, 0);
+    baseMat.color.set(focused ? C.coral : pal.arc);
+    baseMat.opacity = focused ? 0.9 : 0.38;
   });
-  return (
-    <group>
-      <mesh geometry={tube}>
-        <meshBasicMaterial ref={baseMat} color={C.cyan} transparent opacity={0.38} depthWrite={false} />
-      </mesh>
-      <mesh geometry={pulseTube}>
-        <shaderMaterial
-          ref={pulseMat}
-          vertexShader={pulseVert}
-          fragmentShader={pulseFrag}
-          uniforms={uniforms}
-          transparent
-          depthWrite={false}
-          blending={pal === PALETTE.light ? THREE.NormalBlending : THREE.AdditiveBlending}
-        />
-      </mesh>
-      <mesh ref={head}>
-        <sphereGeometry args={[0.014, 12, 12]} />
-        <meshBasicMaterial color="#ffffff" />
-      </mesh>
-    </group>
-  );
+  return group;
 }
 
-function Pin({ m, hub, focused, index, showLabel, pal }: { m: Market; hub: boolean; focused: boolean; index: number; showLabel: boolean; pal: Pal }) {
-  const ring = useRef<THREE.Mesh>(null);
-  const ringMat = useRef<THREE.MeshBasicMaterial>(null);
-  const labelEl = useRef<HTMLDivElement>(null);
-  const group = useRef<THREE.Group>(null);
-  const { camera, size } = useThree();
-  const pos = useMemo(() => vec(m.lat, m.lon, 1.006), [m]);
-  const quat = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), pos.clone().normalize()), [pos]);
-  const color = hub ? C.coral : new THREE.Color(pal.arc);
+function pin(m: Market, hub: boolean, focused: boolean, index: number, showLabel: boolean, pal: Pal, bag: Bag, ticks: Tick[], ctx: Ctx) {
+  const pos = vec(m.lat, m.lon, 1.006);
+  const group = new Group();
+  group.position.copy(pos);
+  group.quaternion.copy(new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), pos.clone().normalize()));
+  const color = hub ? C.coral : new Color(pal.arc);
   const hi = focused || hub;
-  const tmp = useMemo(() => new THREE.Vector3(), []);
-  useFrame(({ clock }) => {
-    const p = (clock.elapsedTime * 0.8 + index * 0.3) % 1;
-    if (ring.current && ringMat.current) {
-      const s = 1 + p * (hi ? 5.5 : 3.5);
-      ring.current.scale.setScalar(s);
-      ringMat.current.opacity = (1 - p) * 0.9;
-    }
-    // Label: project to screen and fade on the far side.
-    if (labelEl.current && group.current) {
-      group.current.getWorldPosition(tmp);
-      const facing = tmp.clone().normalize().dot(camera.position.clone().normalize());
-      tmp.project(camera);
-      const x = (tmp.x * 0.5 + 0.5) * size.width, y = (-tmp.y * 0.5 + 0.5) * size.height;
-      labelEl.current.style.transform = `translate(${x + 12}px, ${y - 25}px)`;
-      labelEl.current.style.opacity = String(clamp((facing - 0.1) * 3, 0, 1));
+  group.add(new Mesh(bag(new CircleGeometry(hi ? 0.026 : 0.019, 24)), bag(new MeshBasicMaterial({ color }))));
+  const dot = new Mesh(bag(new CircleGeometry(hi ? 0.011 : 0.008, 16)), bag(new MeshBasicMaterial({ color: "#ffffff" })));
+  dot.position.set(0, 0, 0.001);
+  group.add(dot);
+  const ringMat = bag(new MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: DoubleSide }));
+  const ring = new Mesh(bag(new RingGeometry(0.02, 0.026, 40)), ringMat);
+  group.add(ring);
+
+  // Labels are plain HTML laid over the canvas (crisp text), positioned each frame.
+  let label: HTMLDivElement | null = null;
+  if (showLabel) {
+    label = document.createElement("div");
+    label.className = "globe-label" + (hi ? " hi" : "");
+    label.textContent = m.label;
+    ctx.layer.appendChild(label);
+    const el = label;
+    bag({ dispose: () => el.remove() });
+  }
+  const tmp = new Vector3();
+  ticks.push((t) => {
+    const p = (t * 0.8 + index * 0.3) % 1;
+    ring.scale.setScalar(1 + p * (hi ? 5.5 : 3.5));
+    ringMat.opacity = (1 - p) * 0.9;
+    if (label) {
+      group.getWorldPosition(tmp);
+      const facing = tmp.clone().normalize().dot(ctx.camera.position.clone().normalize());
+      tmp.project(ctx.camera);
+      const x = (tmp.x * 0.5 + 0.5) * ctx.size.width, y = (-tmp.y * 0.5 + 0.5) * ctx.size.height;
+      label.style.transform = `translate(${x + 12}px, ${y - 25}px)`;
+      label.style.opacity = String(clamp((facing - 0.1) * 3, 0, 1));
     }
   });
-  return (
-    <group ref={group} position={pos} quaternion={quat}>
-      <mesh>
-        <circleGeometry args={[hi ? 0.026 : 0.019, 24]} />
-        <meshBasicMaterial color={color} />
-      </mesh>
-      <mesh position={[0, 0, 0.001]}>
-        <circleGeometry args={[hi ? 0.011 : 0.008, 16]} />
-        <meshBasicMaterial color="#ffffff" />
-      </mesh>
-      <mesh ref={ring}>
-        <ringGeometry args={[0.02, 0.026, 40]} />
-        <meshBasicMaterial ref={ringMat} color={color} transparent depthWrite={false} side={THREE.DoubleSide} />
-      </mesh>
-      {showLabel && <LabelPortal el={labelEl} text={m.label} hi={hi} />}
-    </group>
-  );
+  return group;
 }
 
-/** Labels are plain HTML laid over the canvas (crisp text), positioned each frame by Pin. */
-function LabelPortal({ el, text, hi }: { el: React.RefObject<HTMLDivElement | null>; text: string; hi: boolean }) {
-  const layer = useThree((s) => s.gl.domElement.closest(".globe-3d"));
-  useEffect(() => {
-    if (!layer) return;
-    const d = document.createElement("div");
-    d.className = "globe-label" + (hi ? " hi" : "");
-    d.textContent = text;
-    layer.appendChild(d);
-    el.current = d;
-    return () => {
-      d.remove();
-      el.current = null;
-    };
-  }, [layer, text, hi, el]);
-  return null;
+function atmosphere(pal: Pal, bag: Bag) {
+  const blending = pal === PALETTE.light ? NormalBlending : AdditiveBlending; // on white, adding light does nothing
+  const shell = (color: string, power: number, strength: number, scale: number, seg: number) => {
+    const uniforms = { uColor: { value: new Color(color) }, uPower: { value: power }, uStrength: { value: strength * pal.atmoK }, uScale: { value: scale } };
+    const mesh = new Mesh(
+      bag(new SphereGeometry(1, seg, seg)),
+      bag(new ShaderMaterial({ vertexShader: atmoVert, fragmentShader: atmoFrag, uniforms, side: BackSide, transparent: true, depthWrite: false, blending })),
+    );
+    mesh.scale.setScalar(scale);
+    return mesh;
+  };
+  return [shell(pal.atmoIn, 2.4, 0.75, 1.12, 64), shell(pal.atmoOut, 1.6, 0.5, 1.26, 48)];
+}
+
+/* ---------- Christmas extras (original designs, lit like real objects) ---------- */
+
+const std = (bag: Bag, color: string, roughness = 0.6, metalness = 0) => bag(new MeshStandardMaterial({ color, roughness, metalness }));
+
+/** A small present: red box, gold ribbon both ways, carried along the flight arcs. */
+function gift(bag: Bag) {
+  const g = new Group();
+  const s = 0.034;
+  g.add(new Mesh(bag(new BoxGeometry(s, s, s)), std(bag, "#D7263D", 0.45)));
+  const gold = std(bag, "#F2C14E", 0.3, 0.6);
+  g.add(new Mesh(bag(new BoxGeometry(s * 1.04, s * 1.04, s * 0.26)), gold));
+  g.add(new Mesh(bag(new BoxGeometry(s * 0.26, s * 1.04, s * 1.04)), gold));
+  return g;
+}
+
+/** Santa hat resting on top of the globe, drooping to the left. Does not turn with the Earth. */
+function santaHat(bag: Bag, ticks: Tick[]) {
+  const hat = new Group();
+  // Cone profile, then bend it so the tip flops over.
+  const prof: Vector2[] = [];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    prof.push(new Vector2(0.61 * Math.pow(1 - t, 1.1) + 0.004, t * 0.66));
+  }
+  const geo = bag(new LatheGeometry(prof, 64));
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i), t = y / 0.66;
+    pos.setX(i, pos.getX(i) - 0.46 * t * t);
+    pos.setY(i, y - 0.24 * t * t * t);
+  }
+  geo.computeVertexNormals();
+  const red = std(bag, "#C8102E", 0.75);
+  const cone = new Mesh(geo, red);
+  hat.add(cone);
+  const fur = std(bag, "#F5F7FA", 1);
+  const band = new Mesh(bag(new TorusGeometry(0.63, 0.085, 20, 72)), fur);
+  band.rotation.x = Math.PI / 2;
+  hat.add(band);
+  const pom = new Mesh(bag(new SphereGeometry(0.08, 24, 24)), fur);
+  pom.position.set(-0.47, 0.66 - 0.24 - 0.02, 0);
+  hat.add(pom);
+  hat.position.set(-0.05, 0.8, 0.1);
+  hat.rotation.set(0.3, 0, 0.12);
+  ticks.push((t) => {
+    // a slow, soft sway of the tip
+    hat.rotation.z = 0.12 + Math.sin(t * 0.9) * 0.025;
+  });
+  return hat;
+}
+
+/** A snowman standing on the globe's upper right shoulder, facing the visitor. Does not turn with the Earth. */
+function snowman(bag: Bag, ticks: Tick[]) {
+  const man = new Group();
+  const snow = std(bag, "#FFFFFF", 0.95);
+  const ball = (r: number, y: number) => {
+    const m = new Mesh(bag(new SphereGeometry(r, 32, 32)), snow);
+    m.position.y = y;
+    man.add(m);
+  };
+  ball(0.078, 0.06);
+  ball(0.058, 0.175);
+  ball(0.042, 0.265);
+  const coal = std(bag, "#1B1F2A", 0.5);
+  const dot = (r: number, x: number, y: number, z: number) => {
+    const m = new Mesh(bag(new SphereGeometry(r, 10, 10)), coal);
+    m.position.set(x, y, z);
+    man.add(m);
+  };
+  dot(0.0065, -0.014, 0.275, 0.037);
+  dot(0.0065, 0.014, 0.275, 0.037);
+  dot(0.007, 0, 0.19, 0.056);
+  dot(0.007, 0, 0.16, 0.057);
+  dot(0.008, 0, 0.09, 0.077);
+  const nose = new Mesh(bag(new ConeGeometry(0.008, 0.045, 14)), std(bag, "#F08A24", 0.55));
+  nose.rotation.x = Math.PI / 2;
+  nose.position.set(0, 0.262, 0.06);
+  man.add(nose);
+  // scarf in brand coral, with a hanging tail
+  const scarfMat = std(bag, "#FF6B4A", 0.8);
+  const scarf = new Mesh(bag(new TorusGeometry(0.043, 0.012, 12, 32)), scarfMat);
+  scarf.rotation.x = Math.PI / 2;
+  scarf.position.y = 0.225;
+  man.add(scarf);
+  const tail = new Mesh(bag(new BoxGeometry(0.018, 0.06, 0.008)), scarfMat);
+  tail.position.set(0.024, 0.195, 0.045);
+  tail.rotation.z = 0.25;
+  man.add(tail);
+  // top hat with a brand-blue band
+  const black = std(bag, "#151925", 0.45);
+  const brim = new Mesh(bag(new CylinderGeometry(0.05, 0.05, 0.007, 32)), black);
+  brim.position.y = 0.3;
+  man.add(brim);
+  const crown = new Mesh(bag(new CylinderGeometry(0.031, 0.031, 0.052, 32)), black);
+  crown.position.y = 0.329;
+  man.add(crown);
+  const hband = new Mesh(bag(new CylinderGeometry(0.0315, 0.0315, 0.011, 32)), std(bag, "#1A56DB", 0.4));
+  hband.position.y = 0.31;
+  man.add(hband);
+  // twig arms
+  const wood = std(bag, "#6B4A2E", 0.9);
+  const arm = (side: number) => {
+    const a = new Mesh(bag(new CylinderGeometry(0.0035, 0.004, 0.1, 6)), wood);
+    a.position.set(side * 0.095, 0.2, 0);
+    a.rotation.z = side * -1.05;
+    man.add(a);
+  };
+  arm(-1);
+  arm(1);
+  // Stand on the sphere, up = outward normal, front facing the camera.
+  const surf = new Vector3(0.6, 0.6, 0.53).normalize(); // where he stands
+  const up = new Vector3(0, 1, 0).lerp(surf, 0.3).normalize(); // mostly upright, leaning out a little
+  const fwd = new Vector3(0, 0, 1).sub(up.clone().multiplyScalar(up.z)).normalize();
+  const right = new Vector3().crossVectors(up, fwd).normalize();
+  const holder = new Group();
+  holder.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(right, up, fwd));
+  holder.position.copy(surf.clone().multiplyScalar(0.985));
+  man.scale.setScalar(1.45);
+  holder.add(man);
+  ticks.push((t) => {
+    man.rotation.z = Math.sin(t * 1.3) * 0.05;
+    man.rotation.y = Math.sin(t * 0.6) * 0.18;
+  });
+  return holder;
+}
+
+/** Everything that depends on the palette, focus or labels. Rebuilt (cheaply) when one of them changes. */
+function buildWorld(pal: Pal, focus: string | null, cfg: GlobeConfig, ctx: Ctx, dots: BufferGeometry) {
+  const items: { dispose(): void }[] = [];
+  const bag: Bag = (x) => (items.push(x), x);
+  const ticks: Tick[] = [];
+  const root = new Group();
+  root.add(...atmosphere(pal, bag));
+  const earth = new Group();
+  root.add(earth);
+  earth.add(
+    new Mesh(
+      bag(new SphereGeometry(1, 96, 96)),
+      bag(
+        new ShaderMaterial({
+          vertexShader: oceanVert,
+          fragmentShader: oceanFrag,
+          uniforms: { uDeep: { value: new Color(pal.deep) }, uMid: { value: new Color(pal.mid) }, uHi: { value: new Color(pal.hi) }, uRim: { value: new Color(pal.rim) } },
+        }),
+      ),
+    ),
+  );
+  earth.add(graticule(pal, bag));
+  const dotUniforms = { uSize: { value: 2.6 }, uPx: { value: ctx.pxRatio }, uA: { value: new Color(pal.dotA) }, uB: { value: new Color(pal.dotB) } };
+  earth.add(new Points(dots, bag(new ShaderMaterial({ vertexShader: dotVert, fragmentShader: dotFrag, uniforms: dotUniforms, transparent: true, depthWrite: false }))));
+  const markets = cfg.markets ?? MARKETS;
+  const hub = cfg.hub ?? HUB;
+  const festive = !!cfg.festive && typeof document !== "undefined" && document.documentElement.classList.contains("xmas");
+  markets.filter((m) => m.key !== hub.key).forEach((m, i) => earth.add(arc(hub, m, i, focus === m.key, pal, bag, ticks, festive)));
+  if (festive) {
+    // Soft studio light for the 3D extras only (the globe's own shaders ignore lights).
+    root.add(new HemisphereLight("#FFFFFF", pal === PALETTE.light ? "#9DB7F0" : "#1A3C8F", 1.6));
+    const sun = new DirectionalLight("#FFFFFF", 2.2);
+    sun.position.set(-2, 3, 4);
+    root.add(sun);
+    root.add(santaHat(bag, ticks), snowman(bag, ticks));
+  }
+  markets.forEach((m, i) => {
+    const isHub = m.key === hub.key;
+    const hi = focus === m.key || isHub;
+    const show = cfg.labels !== false && (hi || cfg.labels === "all");
+    earth.add(pin(m, isHub, focus === m.key, i, show, pal, bag, ticks, ctx));
+  });
+  return {
+    root,
+    earth,
+    dotUniforms,
+    tick: (t: number) => ticks.forEach((f) => f(t)),
+    dispose: () => items.forEach((x) => x.dispose()),
+  };
 }
 
 type View = { lat: number; lon: number };
-
-function Earth({ cfg, focus, flyTo, dragging, pal }: {
-  pal: Pal;
-  cfg: Required<Pick<GlobeConfig, "spin">> & GlobeConfig;
-  focus: string | null;
-  flyTo: React.RefObject<View | null>;
-  dragging: React.RefObject<{ dx: number; dy: number; active: boolean }>;
-}) {
-  const group = useRef<THREE.Group>(null);
-  const dots = useDotTexture();
-  const { gl } = useThree();
-  const reduce = prefersReducedMotion();
-  const markets = cfg.markets ?? MARKETS;
-  const hub = cfg.hub ?? HUB;
-  const view = useRef<View>({ lat: (cfg.lat ?? 10) * D2R, lon: (cfg.lon ?? 80) * D2R });
-  const vel = useRef(0);
-  const held = useRef(0);
-  const dir = useRef(1);
-
-  const dotUniforms = useMemo(
-    () => ({ uSize: { value: 2.6 }, uPx: { value: gl.getPixelRatio() }, uA: { value: new THREE.Color("#4D86FF") }, uB: { value: new THREE.Color("#A6F2FF") } }),
-    [gl],
-  );
-  const oceanUniforms = useMemo(
-    () => ({
-      uDeep: { value: new THREE.Color("#030A24") },
-      uMid: { value: new THREE.Color("#0A2160") },
-      uHi: { value: new THREE.Color("#1D4DB0") },
-      uRim: { value: new THREE.Color("#12E2F0") },
-    }),
-    [],
-  );
-
-  // Light mode and light sections swap the palette in place, without rebuilding the scene.
-  useEffect(() => {
-    dotUniforms.uA.value.set(pal.dotA);
-    dotUniforms.uB.value.set(pal.dotB);
-    oceanUniforms.uDeep.value.set(pal.deep);
-    oceanUniforms.uMid.value.set(pal.mid);
-    oceanUniforms.uHi.value.set(pal.hi);
-    oceanUniforms.uRim.value.set(pal.rim);
-  }, [pal, dotUniforms, oceanUniforms]);
-
-  useFrame((state, dt) => {
-    const v = view.current;
-    const drag = dragging.current;
-    const k = Math.min(dt * 60, 3);
-    if (drag.active) {
-      const R = Math.min(state.size.width, state.size.height) * 0.4;
-      const nl = v.lon - drag.dx / R;
-      vel.current = nl - v.lon;
-      v.lon = nl;
-      v.lat = clamp(v.lat + drag.dy / R, -1.1, 1.1);
-      drag.dx = drag.dy = 0;
-      flyTo.current = null;
-    } else if (flyTo.current) {
-      let t = flyTo.current.lon * D2R;
-      while (t - v.lon > Math.PI) t -= Math.PI * 2;
-      while (t - v.lon < -Math.PI) t += Math.PI * 2;
-      const tl = clamp(flyTo.current.lat * D2R * 0.75, -1, 1);
-      const e = 1 - Math.pow(1 - 0.06, k);
-      v.lon += (t - v.lon) * e;
-      v.lat += (tl - v.lat) * e;
-      if (Math.abs(t - v.lon) < 0.002) {
-        v.lon = t;
-        flyTo.current = null;
-        held.current = performance.now();
-      }
-    } else if (Math.abs(vel.current) > 0.0005) {
-      v.lon += vel.current * k;
-      vel.current *= Math.pow(0.94, k);
-    } else if (!reduce && (!focus || performance.now() - held.current > 9000)) {
-      if (cfg.sway) {
-        // Ease the turn down near each end and swing back, instead of rolling on into empty ocean.
-        const [a, b] = cfg.sway;
-        const deg = ((((v.lon / D2R) % 360) + 540) % 360) - 180;
-        if (deg > b) dir.current = -1;
-        else if (deg < a) dir.current = 1;
-        const edge = Math.min(deg - a, b - deg);
-        const ease = edge > 0 ? 0.25 + 0.75 * Math.min(edge / 25, 1) : 1;
-        v.lon += cfg.spin * D2R * k * dir.current * ease;
-      } else v.lon += cfg.spin * D2R * k;
-    }
-    if (group.current) group.current.rotation.set(v.lat, -v.lon, 0, "XYZ");
-    dotUniforms.uSize.value = clamp(state.size.width / 230, 1.6, 3.6);
-  });
-
-  return (
-    <group ref={group}>
-      {/* ocean */}
-      <mesh>
-        <sphereGeometry args={[1, 96, 96]} />
-        <shaderMaterial vertexShader={oceanVert} fragmentShader={oceanFrag} uniforms={oceanUniforms} />
-      </mesh>
-      <Graticule pal={pal} />
-      {/* land */}
-      <points geometry={dots}>
-        <shaderMaterial vertexShader={dotVert} fragmentShader={dotFrag} uniforms={dotUniforms} transparent depthWrite={false} />
-      </points>
-      {markets
-        .filter((m) => m.key !== hub.key)
-        .map((m, i) => (
-          <Arc key={m.key} from={hub} to={m} index={i} focused={focus === m.key} pal={pal} />
-        ))}
-      {markets.map((m, i) => {
-        const isHub = m.key === hub.key;
-        const hi = focus === m.key || isHub;
-        const show = cfg.labels !== false && (hi || cfg.labels === "all");
-        return <Pin key={m.key} m={m} hub={isHub} focused={focus === m.key} index={i} showLabel={show} pal={pal} />;
-      })}
-    </group>
-  );
-}
-
-function Atmosphere({ pal }: { pal: Pal }) {
-  const inner = useMemo(() => ({ uColor: { value: new THREE.Color("#12E2F0") }, uPower: { value: 2.4 }, uStrength: { value: 0.75 }, uScale: { value: 1.12 } }), []);
-  const outer = useMemo(() => ({ uColor: { value: new THREE.Color("#1A56DB") }, uPower: { value: 1.6 }, uStrength: { value: 0.5 }, uScale: { value: 1.26 } }), []);
-  useEffect(() => {
-    inner.uColor.value.set(pal.atmoIn);
-    inner.uStrength.value = 0.75 * pal.atmoK;
-    outer.uColor.value.set(pal.atmoOut);
-    outer.uStrength.value = 0.5 * pal.atmoK;
-  }, [pal, inner, outer]);
-  // On white, adding light does nothing, so a light globe blends its glow normally.
-  const blending = pal === PALETTE.light ? THREE.NormalBlending : THREE.AdditiveBlending;
-  return (
-    <>
-      <mesh scale={1.12}>
-        <sphereGeometry args={[1, 64, 64]} />
-        <shaderMaterial vertexShader={atmoVert} fragmentShader={atmoFrag} uniforms={inner} side={THREE.BackSide} transparent depthWrite={false} blending={blending} />
-      </mesh>
-      <mesh scale={1.26}>
-        <sphereGeometry args={[1, 48, 48]} />
-        <shaderMaterial vertexShader={atmoVert} fragmentShader={atmoFrag} uniforms={outer} side={THREE.BackSide} transparent depthWrite={false} blending={blending} />
-      </mesh>
-    </>
-  );
-}
 
 function hasWebGL() {
   try {
@@ -448,14 +494,19 @@ function hasWebGL() {
 
 export function Globe({ config = {}, label = "Rotating globe showing Trex Labs in Sri Lanka connected to its markets", className }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false); // mount WebGL only once the globe is close to the viewport
-  const [visible, setVisible] = useState(false);
+  const mount = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false); // start WebGL only once the globe is close to the viewport
+  const visible = useRef(false);
   const [focus, setFocus] = useState<string | null>(config.focus ?? null);
   const [gl] = useState(() => typeof document !== "undefined" && hasWebGL());
   const flyTo = useRef<View | null>(null);
   const dragging = useRef({ dx: 0, dy: 0, active: false, x: 0, y: 0 });
   const cfg = { spin: 0.06, ...config };
+  const cfgRef = useRef(cfg);
+  cfgRef.current = cfg;
   const [light, setLight] = useState(!!config.light);
+  const pal = light ? PALETTE.light : PALETTE.dark;
+  const state = useRef<{ rebuild(pal: Pal, focus: string | null): void; wake(): void } | null>(null);
 
   // A globe takes the light palette when its section is light or mist (outside dark "island" cards).
   // The theme switch re-colours sections and then fires `trex:theme`, so check again then.
@@ -470,15 +521,17 @@ export function Globe({ config = {}, label = "Rotating globe showing Trex Labs i
     window.addEventListener(THEME_EVENT, check);
     return () => window.removeEventListener(THEME_EVENT, check);
   }, []);
-  const pal = light ? PALETTE.light : PALETTE.dark;
 
   useEffect(() => {
     const el = host.current;
     if (!el) return;
     const io = new IntersectionObserver(
       ([e]) => {
-        setVisible(e.isIntersecting);
-        if (e.isIntersecting) setNear(true);
+        visible.current = e.isIntersecting;
+        if (e.isIntersecting) {
+          setNear(true);
+          state.current?.wake();
+        }
       },
       { rootMargin: "300px 0px" },
     );
@@ -496,6 +549,145 @@ export function Globe({ config = {}, label = "Rotating globe showing Trex Labs i
       scope.removeEventListener(FLY_EVENT, onFly);
     };
   }, []);
+
+  // The renderer, camera and frame loop: created once, when the globe first comes near the screen.
+  useEffect(() => {
+    const box = mount.current;
+    const layer = host.current;
+    if (!gl || !near || !box || !layer) return;
+    const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    renderer.outputColorSpace = SRGBColorSpace;
+    renderer.toneMapping = ACESFilmicToneMapping;
+    renderer.setClearColor(0x000000, 0);
+    const maxDpr = window.innerWidth < 760 ? 1.5 : 2;
+    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 1), maxDpr));
+    renderer.domElement.style.display = "block";
+    box.appendChild(renderer.domElement);
+    const camera = new PerspectiveCamera(35, 1, 0.1, 20);
+    // In the Christmas season a festive globe sits a little further back, to make room for the hat.
+    const roomy = !!cfgRef.current.festive && document.documentElement.classList.contains("xmas");
+    camera.position.set(0, 0, roomy ? 4.6 : 4);
+    camera.lookAt(0, 0, 0);
+    const scene = new Scene();
+    const ctx: Ctx = { camera, size: { width: 1, height: 1 }, layer, pxRatio: renderer.getPixelRatio() };
+    const dots = landDots();
+    let world = buildWorld(pal, focus, cfgRef.current, ctx, dots);
+    scene.add(world.root);
+
+    const resize = () => {
+      const w = box.clientWidth || 1, h = box.clientHeight || 1;
+      ctx.size.width = w;
+      ctx.size.height = h;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    const ro = new ResizeObserver(() => {
+      resize();
+      if (!raf) frame(performance.now());
+    });
+    ro.observe(box);
+
+    const reduce = prefersReducedMotion();
+    const view: View = { lat: (cfgRef.current.lat ?? 10) * D2R, lon: (cfgRef.current.lon ?? 80) * D2R };
+    let vel = 0, held = 0, dir = 1, cur = focus;
+    const clock = new Clock();
+    let raf = 0;
+
+    const step = (dt: number) => {
+      const c = cfgRef.current;
+      const v = view;
+      const drag = dragging.current;
+      const k = Math.min(dt * 60, 3);
+      if (drag.active) {
+        const R = Math.min(ctx.size.width, ctx.size.height) * 0.4;
+        const nl = v.lon - drag.dx / R;
+        vel = nl - v.lon;
+        v.lon = nl;
+        v.lat = clamp(v.lat + drag.dy / R, -1.1, 1.1);
+        drag.dx = drag.dy = 0;
+        flyTo.current = null;
+      } else if (flyTo.current) {
+        let t = flyTo.current.lon * D2R;
+        while (t - v.lon > Math.PI) t -= Math.PI * 2;
+        while (t - v.lon < -Math.PI) t += Math.PI * 2;
+        const tl = clamp(flyTo.current.lat * D2R * 0.75, -1, 1);
+        const e = 1 - Math.pow(1 - 0.06, k);
+        v.lon += (t - v.lon) * e;
+        v.lat += (tl - v.lat) * e;
+        if (Math.abs(t - v.lon) < 0.002) {
+          v.lon = t;
+          flyTo.current = null;
+          held = performance.now();
+        }
+      } else if (Math.abs(vel) > 0.0005) {
+        v.lon += vel * k;
+        vel *= Math.pow(0.94, k);
+      } else if (!reduce && (!cur || performance.now() - held > 9000)) {
+        if (c.sway) {
+          // Ease the turn down near each end and swing back, instead of rolling on into empty ocean.
+          const [a, b] = c.sway;
+          const deg = ((((v.lon / D2R) % 360) + 540) % 360) - 180;
+          if (deg > b) dir = -1;
+          else if (deg < a) dir = 1;
+          const edge = Math.min(deg - a, b - deg);
+          const ease = edge > 0 ? 0.25 + 0.75 * Math.min(edge / 25, 1) : 1;
+          v.lon += (c.spin ?? 0.06) * D2R * k * dir * ease;
+        } else v.lon += (c.spin ?? 0.06) * D2R * k;
+      }
+      world.earth.rotation.set(v.lat, -v.lon, 0, "XYZ");
+      world.dotUniforms.uSize.value = clamp(ctx.size.width / 230, 1.6, 3.6);
+    };
+
+    const frame = (_now: number) => {
+      raf = 0;
+      const dt = clock.getDelta();
+      step(dt);
+      world.tick(clock.elapsedTime);
+      renderer.render(scene, camera);
+      // Like a frameloop that stops while the globe is off screen.
+      if (visible.current) raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+
+    state.current = {
+      rebuild(p, f) {
+        cur = f;
+        scene.remove(world.root);
+        world.dispose();
+        world = buildWorld(p, f, cfgRef.current, ctx, dots);
+        scene.add(world.root);
+        if (!raf) frame(performance.now());
+      },
+      wake() {
+        if (!raf) raf = requestAnimationFrame(frame);
+      },
+    };
+
+    return () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      ro.disconnect();
+      state.current = null;
+      world.dispose();
+      dots.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
+    };
+    // Built once per mount; palette and focus changes go through rebuild() below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gl, near]);
+
+  // Palette (light/dark section) or focused market changed: swap the scene contents, keep the renderer and view.
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    state.current?.rebuild(pal, focus);
+  }, [pal, focus]);
 
   const onDown = (e: React.PointerEvent) => {
     dragging.current = { dx: 0, dy: 0, active: true, x: e.clientX, y: e.clientY };
@@ -526,15 +718,10 @@ export function Globe({ config = {}, label = "Rotating globe showing Trex Labs i
     >
       {!gl && <div className="globe-fallback" />}
       {gl && near && (
-        <Canvas
-          frameloop={visible ? "always" : "never"}
-          dpr={[1, typeof window !== "undefined" && window.innerWidth < 760 ? 1.5 : 2]}
-          gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-          camera={{ position: [0, 0, 4], fov: 35, near: 0.1, far: 20 }}
-        >
-          <Atmosphere pal={pal} />
-          <Earth cfg={cfg} focus={focus} flyTo={flyTo} dragging={dragging} pal={pal} />
-        </Canvas>
+        // Same box structure as before, so the layout and labels sit exactly where they did.
+        <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", pointerEvents: "auto" }}>
+          <div ref={mount} style={{ width: "100%", height: "100%" }} />
+        </div>
       )}
     </div>
   );

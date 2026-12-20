@@ -35,7 +35,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
           ? { format: "iife", inlineDynamicImports: true }
           : {
               manualChunks: {
-                three: ["three", "@react-three/fiber"],
+                three: ["three"],
                 react: ["react", "react-dom", "react-router-dom"],
               },
             },
