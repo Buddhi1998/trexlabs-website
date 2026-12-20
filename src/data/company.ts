@@ -16,7 +16,7 @@ export const CONTACT = {
   /** Official social profiles (from the company profile). */
   // Add the Facebook page and YouTube channel addresses to show those icons too (empty ones are hidden).
   socials: [
-    { name: "Facebook", href: "" },
+    { name: "Facebook", href: "https://www.facebook.com/profile.php?id=61593796462467" },
     { name: "LinkedIn", href: "https://www.linkedin.com/company/trex-labs" },
     { name: "Instagram", href: "https://www.instagram.com/trex_labs" },
     { name: "YouTube", href: "" },
