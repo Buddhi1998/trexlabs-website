@@ -6,6 +6,7 @@ import { applyRouteSeo } from "../lib/seo";
 import { CONTACT, NAV } from "../data/company";
 import { Assistant } from "./Assistant";
 import { Snow } from "./Snow";
+import { trackContactClicks } from "../lib/track";
 import { WhatsAppButton, WaIcon } from "./WhatsAppButton";
 import { RegionPicker, CookieConsent, Flag } from "./Region";
 import { REGIONS, setRegion, useRegion } from "../lib/region";
@@ -153,20 +154,23 @@ function Footer() {
             </div>
           </div>
           <div>
-            <h2 className="fh">Product</h2>
-            <Link to="/tourism-os">Tourism OS</Link>
-            <Link to="/solutions#ai">AI for hospitality</Link>
-            <Link to="/solutions#trex-ai">Trex AI suite</Link>
-            <Link to="/solutions#salon">Salon & beauty</Link>
-            <Link to="/contact#quote">Get a quote</Link>
+            <h2 className="fh">Services</h2>
+            <Link to="/services/tourism-website-development-sri-lanka">Tourism websites</Link>
+            <Link to="/services/hotel-tour-booking-engine-sri-lanka">Booking engines</Link>
+            <Link to="/services/ai-chatbot-whatsapp-hotels-tour-operators">AI and WhatsApp assistants</Link>
+            <Link to="/services/travel-seo-digital-marketing-sri-lanka">Travel SEO and marketing</Link>
+            <Link to="/services/mobile-app-development-sri-lanka">Mobile apps</Link>
+            <Link to="/services/salon-spa-booking-system-sri-lanka">Salon and spa booking</Link>
+            <Link to="/services">All services</Link>
           </div>
           <div>
             <h2 className="fh">Company</h2>
+            <Link to="/tourism-os">Tourism OS</Link>
             <Link to="/about">About</Link>
             <Link to="/work">Work</Link>
-            <Link to="/solutions">Solutions</Link>
+            <Link to="/guides">Guides</Link>
+            <Link to="/contact#quote">Get a quote</Link>
             <Link to="/contact#visit">Visit our office</Link>
-            <Link to="/design-system">Design system</Link>
           </div>
           <div>
             <h2 className="fh">Contact</h2>
@@ -339,6 +343,7 @@ export function Layout() {
   const { theme, toggle } = useTheme();
   useScrollToHash();
   useEffect(() => startSmoothScroll(), []);
+  useEffect(() => trackContactClicks(), []);
 
   // Colour the sections for the theme, and again whenever a page's sections arrive (pages load on demand).
   useLayoutEffect(() => {

@@ -5,6 +5,7 @@ import { Process } from "../sections/Process";
 import { CtaSection } from "../components/CtaSection";
 import { Platforms } from "../sections/Platforms";
 import { Technology } from "../sections/Technology";
+import { SERVICES_PAGES, GUIDES } from "../data/seoPages";
 
 
 function Intro() {
@@ -335,6 +336,39 @@ function TrexAiSuite() {
   );
 }
 
+/** Links to the detailed page for each service, and to the guides. */
+function InDetail() {
+  return (
+    <section className="light sect" id="in-detail">
+      <div className="wrap lp-wrap" style={{ maxWidth: "1100px" }}>
+        <span className="eyebrow" data-r="">Each service in detail</span>
+        <h2 className="h2" data-r="" data-d=".05" style={{ marginTop: "18px", maxWidth: "18ch" }}>
+          Look closer at what you need.
+        </h2>
+        <div className="lp-links" style={{ marginTop: "36px" }}>
+          {SERVICES_PAGES.map((x) => (
+            <Link key={x.slug} to={`/services/${x.slug}`} className="lp-link" data-r="">
+              <b>{x.label}</b>
+              <span>{x.description}</span>
+            </Link>
+          ))}
+        </div>
+        <p className="lp-p" data-r="" style={{ marginTop: "28px" }}>
+          Planning your next step? Read our guides:{" "}
+          {GUIDES.map((g, i) => (
+            <span key={g.slug}>
+              <Link to={`/guides/${g.slug}`} className="lp-more" style={{ borderBottom: "none", textDecoration: "underline" }}>
+                {g.label}
+              </Link>
+              {i < GUIDES.length - 1 ? ", " : "."}
+            </span>
+          ))}
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export default function SolutionsPage() {
   return (
     <>
@@ -350,6 +384,7 @@ export default function SolutionsPage() {
       <TrexAiSuite />
       <Technology tone="light" />
       <Process tone="light" />
+      <InDetail />
       <CtaSection />
     </>
   );

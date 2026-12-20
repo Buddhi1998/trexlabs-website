@@ -17,8 +17,10 @@ import ContactPage from "./pages/ContactPage";
 import DesignSystemPage from "./pages/DesignSystemPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import NotFound from "./pages/NotFound";
+import { GuideDetailPage, GuidesHubPage, ServiceDetailPage, ServicesHubPage } from "./pages/SeoPages";
 
 export { headHtml, ROUTE_META } from "./lib/seo";
+export { SERVICES_PAGES, GUIDES } from "./data/seoPages";
 
 export function render(url: string): string {
   return renderToString(
@@ -35,6 +37,10 @@ export function render(url: string): string {
           <Route path="contact" element={<ContactPage />} />
           <Route path="design-system" element={<DesignSystemPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="services" element={<ServicesHubPage />} />
+          <Route path="services/:slug" element={<ServiceDetailPage />} />
+          <Route path="guides" element={<GuidesHubPage />} />
+          <Route path="guides/:slug" element={<GuideDetailPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

@@ -6,12 +6,19 @@
  *  - in the browser, applyRouteSeo() keeps the tags right as visitors move between pages.
  */
 import { CONTACT } from "../data/company";
+import { GUIDES, SERVICES_PAGES, guideBySlug, serviceBySlug, type QA } from "../data/seoPages";
 
 export const SITE = "https://trexlabs.net";
 const ORG = `${SITE}/#organization`;
 const OG_IMAGE = `${SITE}/img/og.png`;
 
-export type RouteMeta = { title: string; description: string; label?: string };
+export type RouteMeta = {
+  title: string;
+  description: string;
+  label?: string;
+  /** For pages one level down (/services/..., /guides/...): the section they sit in, for breadcrumbs. */
+  parent?: { name: string; path: string };
+};
 
 export const ROUTE_META: Record<string, RouteMeta> = {
   "/": {
@@ -61,6 +68,24 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   },
 };
 
+// Service pages, guides and their index pages (content in src/data/seoPages.ts).
+ROUTE_META["/services"] = {
+  label: "Services",
+  title: "Services for Travel & Tourism Businesses · Trex Labs Sri Lanka",
+  description:
+    "Tourism websites, booking engines, AI and WhatsApp assistants, mobile apps, salon booking and travel SEO, from Trex Labs in Sri Lanka.",
+};
+ROUTE_META["/guides"] = {
+  label: "Guides",
+  title: "Guides for Sri Lanka Travel Businesses · Trex Labs",
+  description:
+    "Plain-English guides for Sri Lankan tour operators and hotels: direct bookings, website checklist, booking tools and choosing a web company.",
+};
+for (const sp of SERVICES_PAGES)
+  ROUTE_META[`/services/${sp.slug}`] = { label: sp.label, title: sp.title, description: sp.description, parent: { name: "Services", path: "/services" } };
+for (const g of GUIDES)
+  ROUTE_META[`/guides/${g.slug}`] = { label: g.label, title: g.title, description: g.description, parent: { name: "Guides", path: "/guides" } };
+
 const NOT_FOUND: RouteMeta = {
   title: "Page not found · Trex Labs",
   description: "This page does not exist. Try Tourism OS, solutions, work or contact on trexlabs.net.",
@@ -104,6 +129,7 @@ function orgGraph(): object[] {
         "Salon and spa booking systems",
         "Flutter and React Native apps",
         "Search engine optimisation for travel",
+        "AI search optimisation (GEO and AEO)",
         "Growth strategy and sales for tourism businesses",
       ],
       sameAs: CONTACT.socials.filter((x) => x.href).map((x) => x.href),
@@ -122,12 +148,13 @@ function orgGraph(): object[] {
 }
 
 const SERVICES = [
-  { name: "Tourism websites and booking engines", type: "Web development", url: `${SITE}/solutions` },
+  { name: "Tourism websites", type: "Web development", url: `${SITE}/services/tourism-website-development-sri-lanka` },
+  { name: "Hotel and tour booking engines", type: "Booking engine development", url: `${SITE}/services/hotel-tour-booking-engine-sri-lanka` },
   { name: "Tourism OS — travel agency operating system", type: "Travel agency software", url: `${SITE}/tourism-os` },
-  { name: "AI assistants, chatbots and AI call agents", type: "Artificial intelligence development", url: `${SITE}/solutions#ai` },
-  { name: "Mobile apps (Flutter and React Native)", type: "Mobile app development", url: `${SITE}/solutions` },
-  { name: "Salon and spa booking websites and apps", type: "Booking software", url: `${SITE}/solutions#salon` },
-  { name: "Digital marketing for travel brands", type: "Digital marketing", url: `${SITE}/solutions#marketing` },
+  { name: "AI assistants, chatbots and AI call agents", type: "Artificial intelligence development", url: `${SITE}/services/ai-chatbot-whatsapp-hotels-tour-operators` },
+  { name: "Mobile apps (Flutter and React Native)", type: "Mobile app development", url: `${SITE}/services/mobile-app-development-sri-lanka` },
+  { name: "Salon and spa booking websites and apps", type: "Booking software", url: `${SITE}/services/salon-spa-booking-system-sri-lanka` },
+  { name: "Travel SEO, AI search optimisation and digital marketing", type: "Digital marketing", url: `${SITE}/services/travel-seo-digital-marketing-sri-lanka` },
   { name: "Business systems, ERP, CRM and integrations", type: "Custom software development", url: `${SITE}/solutions` },
   { name: "Growth strategy and sales execution for travel businesses", type: "Business consulting", url: `${SITE}/solutions#growth` },
 ];
@@ -145,17 +172,63 @@ function pageGraph(path: string, meta: RouteMeta, canonical: string): object[] {
     inLanguage: "en",
     primaryImageOfPage: OG_IMAGE,
   };
-  const typeOf: Record<string, string> = { "/about": "AboutPage", "/contact": "ContactPage", "/work": "CollectionPage" };
+  const typeOf: Record<string, string> = { "/about": "AboutPage", "/contact": "ContactPage", "/work": "CollectionPage", "/services": "CollectionPage", "/guides": "CollectionPage" };
   g.push({ "@type": typeOf[path] ?? "WebPage", ...page });
 
   if (meta.label) {
+    const trail = [{ name: "Home", item: `${SITE}/` }];
+    if (meta.parent) trail.push({ name: meta.parent.name, item: SITE + meta.parent.path });
+    trail.push({ name: meta.label, item: canonical });
+    g.push({ "@type": "BreadcrumbList", itemListElement: trail.map((t, i) => ({ "@type": "ListItem", position: i + 1, ...t })) });
+  }
+  const faqLd = (items: QA[]) => ({
+    "@type": "FAQPage",
+    "@id": `${canonical}#faq`,
+    mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  });
+  const sp = path.startsWith("/services/") ? serviceBySlug(path.slice(10)) : undefined;
+  if (sp) {
     g.push({
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
-        { "@type": "ListItem", position: 2, name: meta.label, item: canonical },
-      ],
+      "@type": "Service",
+      "@id": `${canonical}#service`,
+      name: sp.h1,
+      serviceType: sp.serviceType,
+      description: sp.answer,
+      url: canonical,
+      provider: { "@id": ORG },
+      areaServed: ["Sri Lanka", "United Kingdom", "Australia", "New Zealand"].map((name) => ({ "@type": "Country", name })),
+      audience: { "@type": "BusinessAudience", audienceType: sp.forWho.join("; ") },
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: `${sp.label}: what you get`,
+        itemListElement: sp.gets.map((x) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: x.t, description: x.d } })),
+      },
     });
+    g.push(faqLd(sp.faq));
+  }
+  const gd = path.startsWith("/guides/") ? guideBySlug(path.slice(8)) : undefined;
+  if (gd) {
+    g.push({
+      "@type": "Article",
+      "@id": `${canonical}#article`,
+      headline: gd.h1,
+      description: gd.description,
+      abstract: gd.answer,
+      datePublished: gd.published,
+      dateModified: gd.updated,
+      inLanguage: "en",
+      mainEntityOfPage: { "@id": `${canonical}#webpage` },
+      image: OG_IMAGE,
+      author: { "@type": "Organization", "@id": ORG, name: "Trex Labs" },
+      publisher: { "@id": ORG },
+      about: ["Sri Lanka tourism", "Travel business marketing", "Direct bookings"],
+      timeRequired: `PT${gd.readMins}M`,
+    });
+    g.push(faqLd(gd.faq));
+  }
+  if (path === "/services" || path === "/guides") {
+    const list = path === "/services" ? SERVICES_PAGES.map((x) => ({ n: x.h1, u: `${SITE}/services/${x.slug}` })) : GUIDES.map((x) => ({ n: x.h1, u: `${SITE}/guides/${x.slug}` }));
+    g.push({ "@type": "ItemList", name: meta.label, itemListElement: list.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.n, url: x.u })) });
   }
   if (path === "/") {
     g.push({
@@ -226,7 +299,7 @@ export function headHtml(path: string): string {
     `<link rel="canonical" href="${h.canonical}" />`,
     `<link rel="alternate" hreflang="en" href="${h.canonical}" />`,
     `<link rel="alternate" hreflang="x-default" href="${h.canonical}" />`,
-    `<meta property="og:type" content="website" />`,
+    `<meta property="og:type" content="${path.startsWith("/guides/") && path in ROUTE_META ? "article" : "website"}" />`,
     `<meta property="og:site_name" content="Trex Labs" />`,
     `<meta property="og:locale" content="en_US" />`,
     `<meta property="og:title" content="${esc(h.title)}" />`,

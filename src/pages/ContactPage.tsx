@@ -1,3 +1,4 @@
+import { track } from "../lib/track";
 import { GlobeLazy } from "../components/GlobeLazy";
 import { Split } from "../components/Split";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -108,6 +109,8 @@ function QuoteForm() {
     const ok = await sendQuote(fields);
     setSentName(fields.Name.split(" ")[0]);
     setStatus(ok ? "sent" : "failed");
+    // No names, emails or phone numbers go to Google: only the country and business type.
+    if (ok) track("generate_lead", { form: "quote", country: fields.Country || "", business_type: fields["Business type"] || "" });
   };
 
   const err = (k: keyof Errs) =>

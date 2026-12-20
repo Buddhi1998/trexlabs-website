@@ -22,8 +22,16 @@ const page = (path: string) =>
 /** Loads the code for the page being opened, so the prebuilt page is swapped for the live one without a blank flash. */
 export function preloadRoute(path: string): Promise<unknown> {
   const p = path.replace(/\/$/, "") || "/";
+  if (/^\/(services|guides)(\/|$)/.test(p)) return seoPages().catch(() => {});
   return imports[p] ? load(p).catch(() => {}) : Promise.resolve();
 }
+
+// Service pages and guides share one module.
+const seoPages = () => import("./pages/SeoPages");
+const ServiceDetailPage = lazy(() => seoPages().then((m) => ({ default: m.ServiceDetailPage })));
+const GuideDetailPage = lazy(() => seoPages().then((m) => ({ default: m.GuideDetailPage })));
+const ServicesHubPage = lazy(() => seoPages().then((m) => ({ default: m.ServicesHubPage })));
+const GuidesHubPage = lazy(() => seoPages().then((m) => ({ default: m.GuidesHubPage })));
 
 const TourismOsPage = page("/tourism-os");
 const SolutionsPage = page("/solutions");
@@ -66,6 +74,10 @@ export default function App() {
             <Route path="contact" element={<ContactPage />} />
             <Route path="design-system" element={<DesignSystemPage />} />
             <Route path="privacy" element={<PrivacyPage />} />
+            <Route path="services" element={<ServicesHubPage />} />
+            <Route path="services/:slug" element={<ServiceDetailPage />} />
+            <Route path="guides" element={<GuidesHubPage />} />
+            <Route path="guides/:slug" element={<GuideDetailPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
