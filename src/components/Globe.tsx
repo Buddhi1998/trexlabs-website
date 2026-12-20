@@ -182,6 +182,8 @@ void main(){
 
 type Tick = (t: number) => void;
 type Ctx = { camera: PerspectiveCamera; size: { width: number; height: number }; layer: HTMLElement; pxRatio: number };
+/** Where each label wants to sit this frame; a last pass moves overlapping ones apart. */
+type LabelSpot = { el: HTMLDivElement; x: number; y: number; o: number; hi: boolean };
 
 function landDots() {
   const geo = new BufferGeometry();
@@ -237,7 +239,7 @@ function arc(from: Market, to: Market, index: number, focused: boolean, pal: Pal
   return group;
 }
 
-function pin(m: Market, hub: boolean, focused: boolean, index: number, showLabel: boolean, pal: Pal, bag: Bag, ticks: Tick[], ctx: Ctx) {
+function pin(m: Market, hub: boolean, focused: boolean, index: number, showLabel: boolean, pal: Pal, bag: Bag, ticks: Tick[], ctx: Ctx, spots: LabelSpot[]) {
   const pos = vec(m.lat, m.lon, 1.006);
   const group = new Group();
   group.position.copy(pos);
@@ -262,6 +264,8 @@ function pin(m: Market, hub: boolean, focused: boolean, index: number, showLabel
     const el = label;
     bag({ dispose: () => el.remove() });
   }
+  const spot: LabelSpot | null = label ? { el: label, x: 0, y: 0, o: 0, hi } : null;
+  if (spot) spots.push(spot);
   const tmp = new Vector3();
   ticks.push((t) => {
     const p = (t * 0.8 + index * 0.3) % 1;
@@ -272,8 +276,9 @@ function pin(m: Market, hub: boolean, focused: boolean, index: number, showLabel
       const facing = tmp.clone().normalize().dot(ctx.camera.position.clone().normalize());
       tmp.project(ctx.camera);
       const x = (tmp.x * 0.5 + 0.5) * ctx.size.width, y = (-tmp.y * 0.5 + 0.5) * ctx.size.height;
-      label.style.transform = `translate(${x + 12}px, ${y - 25}px)`;
-      label.style.opacity = String(clamp((facing - 0.1) * 3, 0, 1));
+      spot!.x = x + 12;
+      spot!.y = y - 25;
+      spot!.o = clamp((facing - 0.1) * 3, 0, 1);
     }
   });
   return group;
@@ -381,6 +386,7 @@ function buildWorld(pal: Pal, focus: string | null, cfg: GlobeConfig, ctx: Ctx, 
   const items: { dispose(): void }[] = [];
   const bag: Bag = (x) => (items.push(x), x);
   const ticks: Tick[] = [];
+  const spots: LabelSpot[] = [];
   const root = new Group();
   root.add(...atmosphere(pal, bag));
   const earth = new Group();
@@ -409,7 +415,36 @@ function buildWorld(pal: Pal, focus: string | null, cfg: GlobeConfig, ctx: Ctx, 
     const isHub = m.key === hub.key;
     const hi = focus === m.key || isHub;
     const show = cfg.labels !== false && (hi || cfg.labels === "all");
-    earth.add(pin(m, isHub, focus === m.key, i, show, pal, bag, ticks, ctx));
+    earth.add(pin(m, isHub, focus === m.key, i, show, pal, bag, ticks, ctx, spots));
+  });
+  // Last pass each frame: labels that would sit on top of each other (Australia and New Zealand on a phone)
+  // are moved apart; the hub keeps its place, and labels on the far side of the globe are ignored.
+  const sizes = new Map<HTMLDivElement, [number, number]>();
+  ticks.push(() => {
+    const vis = spots.filter((p) => p.o > 0.15).sort((a, b) => Number(b.hi) - Number(a.hi) || a.y - b.y);
+    const placed: { x: number; y: number; w: number; h: number }[] = [];
+    for (const p of vis) {
+      let wh = sizes.get(p.el);
+      if (!wh || !wh[0]) {
+        wh = [p.el.offsetWidth, p.el.offsetHeight];
+        sizes.set(p.el, wh);
+      }
+      const [w, h] = wh;
+      let x = Math.min(p.x, ctx.size.width - w - 4);
+      let y = p.y;
+      for (let k = 0; k < 4; k++) {
+        const hit = placed.find((q) => x < q.x + q.w + 6 && x + w + 6 > q.x && y < q.y + q.h + 4 && y + h + 4 > q.y);
+        if (!hit) break;
+        y = p.y >= hit.y ? hit.y + hit.h + 6 : hit.y - h - 6;
+      }
+      x = Math.max(4, x);
+      placed.push({ x, y, w, h });
+      p.el.style.transform = `translate(${x}px, ${y}px)`;
+    }
+    for (const p of spots) {
+      if (p.o <= 0.15) p.el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+      p.el.style.opacity = String(p.o);
+    }
   });
   return {
     root,

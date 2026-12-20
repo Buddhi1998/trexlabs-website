@@ -19,6 +19,7 @@ import { WaIcon } from "../components/WhatsAppButton";
 import { CONTACT } from "../data/company";
 import { ProofBand, OverseasNote } from "../sections/Trust";
 import { LeakCycle, type LeakStep } from "../components/LeakCycle";
+import { HeroFeed } from "../components/HeroFeed";
 
 
 function Hero() {
@@ -87,46 +88,7 @@ function Hero() {
         </div>
         <div className="globe-wrap" data-r="scale" data-d=".2">
           <GlobeLazy config={{ lat: 14, lon: 70, spin: 0.07, labels: "all", sway: [10, 150], festive: true }} label="Rotating globe showing Trex Labs in Sri Lanka connected to clients in the United Kingdom, Australia and New Zealand. Drag to turn it." />
-          <div className="hf-feed" aria-hidden="true">
-          <div className="float glass island hf hf-1" aria-hidden="true">
-            <div className="row" style={{ gap: "12px", alignItems: "center" }}>
-              <span className="hf-ico" style={{ background: "#25D366" }}>
-                <WaIcon size={17} />
-              </span>
-              <div>
-                <div className="t">New inquiry from London</div>
-                <div className="s">7-day Sri Lanka tour for 2</div>
-              </div>
-            </div>
-          </div>
-          <div className="float glass island hf hf-2" aria-hidden="true">
-            <div className="row" style={{ gap: "12px", alignItems: "center" }}>
-              <span className="hf-ico" style={{ background: "linear-gradient(135deg,#1A56DB,#12E2F0)" }}>
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
-                  <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
-                </svg>
-              </span>
-              <div>
-                <div className="t">AI reply sent in 4 sec</div>
-                <div className="s">Itinerary and quote attached</div>
-              </div>
-            </div>
-          </div>
-          <div className="float glass island hf hf-3" aria-hidden="true">
-            <div className="row" style={{ gap: "12px", alignItems: "center" }}>
-              <span className="hf-ico" style={{ background: "#FF6B4A" }}>
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
-              </span>
-              <div>
-                <div className="t">Booking confirmed</div>
-                <div className="s">Yala safari · Day 5</div>
-              </div>
-            </div>
-          </div>
-          </div>
+          <HeroFeed />
         </div>
       </div>
       <div className="scroll-cue" aria-hidden="true">
