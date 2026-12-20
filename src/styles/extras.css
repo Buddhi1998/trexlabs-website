@@ -1169,3 +1169,20 @@ html.xmas .foot-xmas.xmas-only{display:flex!important}
   .lc-seg:not(.back) .lc-draw{stroke-dashoffset:0;transition:none}
   .lc-core,.lc-node,.lc-lab,.lc-seg.back{opacity:1;filter:none;scale:1;translate:none;transition:none}
 }
+/* ---------- footer socials: keep each brand colour on hover, lift with a matching glow ---------- */
+.foot .socials a.so{--g:rgba(255,255,255,.25);position:relative}
+.foot .socials a.so:hover,.foot .socials a.so:focus-visible{color:#fff;border-color:transparent;transform:translateY(-4px) scale(1.08);filter:brightness(1.1) saturate(1.1);box-shadow:0 0 0 3px var(--g),0 14px 30px var(--g),inset 0 1px 0 rgba(255,255,255,.3)!important}
+.foot .socials a.so:active{transform:translateY(-1px) scale(.97)}
+.foot .socials a.so svg{transition:transform .45s var(--ease)}
+.foot .socials a.so:hover svg{transform:scale(1.12) rotate(-6deg)}
+.foot .socials a.so-facebook{--g:rgba(24,119,242,.45)}
+.foot .socials a.so-linkedin{--g:rgba(10,102,194,.5)}
+.foot .socials a.so-instagram{--g:rgba(225,48,108,.45)}
+.foot .socials a.so-youtube{--g:rgba(255,0,51,.45)}
+.foot .socials a.so-tiktok{--g:rgba(37,244,238,.35)}
+.foot .socials a.so-x{--g:rgba(255,255,255,.22)}
+.foot .socials a.so-whatsapp{--g:rgba(37,211,102,.5)}
+.foot .so-facebook:hover{background:#1877F2}.foot .so-linkedin:hover{background:#0A66C2}
+.foot .so-instagram:hover{background:radial-gradient(circle at 30% 110%,#FFD776 0,#F99E2F 18%,#F0465B 42%,#C1358F 62%,#6A45CF 90%)}
+.foot .so-youtube:hover{background:#FF0033}.foot .so-tiktok:hover{background:#010101}.foot .so-x:hover{background:#0F1419}.foot .so-whatsapp:hover{background:#25D366}
+@media (prefers-reduced-motion:reduce){.foot .socials a.so:hover,.foot .socials a.so:hover svg{transform:none}}
