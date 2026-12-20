@@ -189,8 +189,11 @@ export function CookieConsent() {
         Cookies on trexlabs.net
       </h2>
       <p className="ck-p">
-        We use essential cookies to remember your settings, like your country and light or dark mode. With your OK, we also use analytics
-        cookies to see which pages help visitors most. No ads, and we never sell your data.
+        <span className="ck-long">
+          We use essential cookies to remember your settings, like your country and light or dark mode. With your OK, we also use analytics
+          cookies to see which pages help visitors most. No ads, and we never sell your data.
+        </span>
+        <span className="ck-short">Cookies keep your settings. With your OK, anonymous analytics too. No ads, never sold.</span>
       </p>
       {more && (
         <ul className="ck-list">
@@ -209,12 +212,12 @@ export function CookieConsent() {
         <button type="button" className="btn g sm" onClick={() => decide("essential")}>
           Essential only
         </button>
-        <button type="button" className="ck-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
-          {more ? "Less" : "Details"}
-        </button>
       </div>
       <div className="ck-legal">
         <a href="/privacy">Privacy &amp; cookies</a>
+        <button type="button" className="ck-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+          {more ? "Less" : "Details"}
+        </button>
       </div>
     </div>
   );
